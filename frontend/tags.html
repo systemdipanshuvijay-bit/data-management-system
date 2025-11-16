@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tag Management - Data Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f8f9fa;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #2c3e50;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+        
+        #sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        #sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .sidebar-header {
+            padding: 24px 20px;
+            background: #243444;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-header h4 {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+        
+        .user-info {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info img {
+            width: 64px;
+            height: 64px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border-radius: 50%;
+        }
+        
+        .user-info h6 {
+            font-weight: 600;
+            margin-top: 12px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.75);
+            padding: 12px 20px;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--primary-color);
+            transform: translateX(2px);
+        }
+        
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, transparent 100%);
+            color: white;
+            border-left-color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .top-bar {
+            background: white;
+            padding: 16px 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+            border-radius: 12px;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+        
+        .content-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .tag-card {
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .tag-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(99, 102, 241, 0.3);
+        }
+        
+        #sidebar-toggle {
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+        
+        #sidebar-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        @media (max-width: 768px) {
+            #sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+            }
+            #main-content {
+                margin-left: 0;
+            }
+            .content-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h4>Data Management</h4>
+        </div>
+        <div class="user-info p-3 text-center border-bottom">
+            <img src="https://via.placeholder.com/64" alt="User Avatar" class="rounded-circle mb-2">
+            <h6 class="mb-0" id="username-display">Welcome</h6>
+        </div>
+        <ul class="nav flex-column mt-3">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="contacts.html" class="nav-link">
+                    <i class="fas fa-address-book"></i> Contacts
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="tags.html" class="nav-link active">
+                    <i class="fas fa-tags"></i> Tag Management
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="columns.html" class="nav-link">
+                    <i class="fas fa-columns"></i> Column Management
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="settings.html" class="nav-link">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+            <li class="nav-item mt-4">
+                <a href="#" class="nav-link" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <div class="top-bar d-flex justify-content-between align-items-center">
+            <button class="btn btn-light" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="d-flex align-items-center">
+                <span id="current-time" class="me-3"></span>
+            </div>
+        </div>
+
+        <!-- Tag Management Content -->
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="mb-0">Tag Management</h4>
+                    <p class="text-muted mb-0">Create and manage tags for contacts</p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTagModal">
+                    <i class="fas fa-plus"></i> Create New Tag
+                </button>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="searchTags" placeholder="Search tags...">
+                        <button class="btn btn-outline-secondary" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="btn-group">
+                        <button class="btn btn-outline-secondary" id="sortAlphabetical">
+                            <i class="fas fa-sort-alpha-down"></i> Sort A-Z
+                        </button>
+                        <button class="btn btn-outline-secondary" id="sortByDate">
+                            <i class="fas fa-calendar"></i> Sort by Date
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tags Grid -->
+            <div class="row g-4" id="tagsContainer">
+                <!-- Tags will be loaded here dynamically -->
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <div>
+                    Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> tags
+                </div>
+                <nav>
+                    <ul class="pagination mb-0" id="pagination"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Tag Modal -->
+    <div class="modal fade" id="addTagModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Tag</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addTagForm">
+                        <div class="mb-3">
+                            <label class="form-label">Tag Name</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Color</label>
+                            <input type="color" class="form-control" name="color" value="#3498db">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveTagBtn">Create Tag</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Tag Modal -->
+    <div class="modal fade" id="editTagModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Tag</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editTagForm">
+                        <input type="hidden" name="tagId">
+                        <div class="mb-3">
+                            <label class="form-label">Tag Name</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Color</label>
+                            <input type="color" class="form-control" name="color">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger me-auto" id="deleteTagBtn">Delete Tag</button>
+                    <button type="button" class="btn btn-primary" id="updateTagBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allTags = [];
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            initializePage();
+            loadTags();
+            setupEventListeners();
+        });
+
+        function initializePage() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            displayUsername();
+        }
+
+        async function displayUsername() {
+            try {
+                const response = await fetch('/api/auth/user');
+                const data = await response.json();
+                if (data.username) {
+                    document.getElementById('username-display').textContent = data.username;
+                }
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+            }
+        }
+
+        async function loadTags() {
+            try {
+                const response = await fetch('/api/tags');
+                const data = await response.json();
+                
+                if (data.success) {
+                    allTags = data.tags;
+                    renderTags(data.tags);
+                }
+            } catch (error) {
+                console.error('Error loading tags:', error);
+                showAlert('Error loading tags', 'error');
+            }
+        }
+
+        function renderTags(tags) {
+            const container = document.getElementById('tagsContainer');
+            
+            if (!tags || tags.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center"><p class="text-muted">No tags found. Create your first tag!</p></div>';
+                return;
+            }
+            
+            container.innerHTML = tags.map(tag => `
+                <div class="col-md-4 mb-3">
+                    <div class="card tag-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="card-title mb-0">
+                                    <span class="badge" style="background-color: ${tag.color || '#3498db'}; color: white;">
+                                        ${tag.name}
+                                    </span>
+                                </h5>
+                                <div>
+                                    <button class="btn btn-sm btn-link" onclick="editTag(${tag.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-link text-danger" onclick="deleteTag(${tag.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <small class="text-muted">Created: ${formatDate(tag.created_at)}</small>
+                                <span class="badge bg-secondary">${tag.contact_count || 0} contacts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setupEventListeners() {
+            // Sidebar toggle
+            document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+                document.getElementById('sidebar')?.classList.toggle('collapsed');
+                document.getElementById('main-content')?.classList.toggle('expanded');
+            });
+
+            // Logout
+            document.getElementById('logout-btn')?.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    const response = await fetch('/api/auth/logout', { method: 'POST' });
+                    if (response.ok) {
+                        window.location.href = '/';
+                    }
+                } catch (error) {
+                    console.error('Logout failed:', error);
+                }
+            });
+
+            // Create tag button
+            document.getElementById('saveTagBtn')?.addEventListener('click', createTag);
+
+            // Search input
+            const searchInput = document.getElementById('searchTags');
+            if (searchInput) {
+                searchInput.addEventListener('input', debounce((e) => {
+                    searchTags(e.target.value);
+                }, 300));
+            }
+
+            // Sort buttons
+            document.getElementById('sortAlphabetical')?.addEventListener('click', () => {
+                sortTags('alphabetical');
+            });
+            
+            document.getElementById('sortByDate')?.addEventListener('click', () => {
+                sortTags('date');
+            });
+        }
+
+        // Create new tag
+        async function createTag() {
+            const form = document.getElementById('addTagForm');
+            const formData = new FormData(form);
+            
+            const tagData = {
+                name: formData.get('name'),
+                color: formData.get('color') || '#3498db'
+            };
+
+            if (!tagData.name || !tagData.name.trim()) {
+                showAlert('Tag name is required', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('saveTagBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Creating...';
+
+            try {
+                const response = await fetch('/api/tags', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(tagData)
+                });
+
+                const data = await response.json();
+
+                btn.disabled = false;
+                btn.innerHTML = 'Create Tag';
+
+                if (data.success) {
+                    showAlert('Tag created successfully', 'success');
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addTagModal'));
+                    modal.hide();
+                    form.reset();
+                    await loadTags();
+                } else {
+                    showAlert(data.message || 'Error creating tag', 'error');
+                }
+            } catch (error) {
+                console.error('Error creating tag:', error);
+                showAlert('Error creating tag', 'error');
+                btn.disabled = false;
+                btn.innerHTML = 'Create Tag';
+            }
+        }
+
+        // Edit tag
+        async function editTag(tagId) {
+            const tag = allTags.find(t => t.id === tagId);
+            if (!tag) return;
+
+            const name = prompt('Enter new tag name:', tag.name);
+            if (!name) return;
+
+            const color = prompt('Enter new color (hex):', tag.color || '#3498db');
+            if (!color) return;
+
+            try {
+                const response = await fetch(`/api/tags/${tagId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, color })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Tag updated successfully', 'success');
+                    await loadTags();
+                } else {
+                    showAlert(data.message || 'Error updating tag', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating tag:', error);
+                showAlert('Error updating tag', 'error');
+            }
+        }
+
+        // Delete tag
+        async function deleteTag(tagId) {
+            if (!confirm('Are you sure you want to delete this tag? This will remove it from all contacts.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/tags/${tagId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Tag deleted successfully', 'success');
+                    await loadTags();
+                } else {
+                    showAlert(data.message || 'Error deleting tag', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting tag:', error);
+                showAlert('Error deleting tag', 'error');
+            }
+        }
+
+        // Search tags
+        function searchTags(query) {
+            if (!query.trim()) {
+                renderTags(allTags);
+                return;
+            }
+
+            const filtered = allTags.filter(tag => 
+                tag.name.toLowerCase().includes(query.toLowerCase())
+            );
+            renderTags(filtered);
+        }
+
+        // Sort tags
+        function sortTags(method) {
+            let sorted = [...allTags];
+            
+            if (method === 'alphabetical') {
+                sorted.sort((a, b) => a.name.localeCompare(b.name));
+            } else if (method === 'date') {
+                sorted.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            }
+            
+            renderTags(sorted);
+        }
+
+        // Utility functions
+        function formatDate(date) {
+            if (!date) return '-';
+            return new Date(date).toLocaleDateString();
+        }
+
+        function updateCurrentTime() {
+            const timeEl = document.getElementById('current-time');
+            if (timeEl) {
+                const now = new Date();
+                timeEl.textContent = now.toLocaleString();
+            }
+        }
+
+        function showAlert(message, type = 'success') {
+            alert(message); // Simple implementation
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+    </script>
+</body>
+</html>

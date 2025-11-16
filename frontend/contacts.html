@@ -1,0 +1,3605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Contacts - Data Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-bg: #1e293b;
+            --darker-bg: #0f172a;
+            --sidebar-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f8f9fa;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #2c3e50;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+        
+        #sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        #sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .sidebar-header {
+            padding: 24px 20px;
+            background: #243444;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-header h4 {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+        
+        .user-info {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info img {
+            width: 64px;
+            height: 64px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .user-info h6 {
+            font-weight: 600;
+            margin-top: 12px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.75);
+            padding: 12px 20px;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--primary-color);
+            transform: translateX(2px);
+        }
+        
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, transparent 100%);
+            color: white;
+            border-left-color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .top-bar {
+            background: white;
+            padding: 16px 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+            border-radius: 12px;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+        
+        .content-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        /* Enhanced Buttons */
+        .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: white;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+        }
+        
+        .btn-outline-secondary {
+            border: 1px solid #dee2e6;
+            color: #6c757d;
+            background: white;
+        }
+        
+        .btn-outline-secondary:hover {
+            background: #f8f9fa;
+            border-color: #adb5bd;
+            color: #495057;
+        }
+        
+        /* Enhanced Table */
+        .table-responsive {
+            border-radius: 8px;
+            overflow-x: auto;
+            overflow-y: visible;
+            border: 1px solid #dee2e6;
+            position: relative;
+            max-width: 100%;
+        }
+        
+        /* Custom scrollbar for table */
+        .table-responsive::-webkit-scrollbar {
+            height: 10px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 5px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-hover);
+        }
+        
+        .table {
+            margin-bottom: 0;
+            min-width: 100%;
+            white-space: nowrap;
+        }
+        
+        .table thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .table thead th {
+            border: none;
+            padding: 14px 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            color: #495057;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            background: #f8f9fa;
+            z-index: 10;
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .table tbody td {
+            padding: 12px 16px;
+            vertical-align: middle;
+            white-space: nowrap;
+            min-width: 120px;
+        }
+        
+        /* First column (checkbox) should be sticky */
+        .table th:first-child,
+        .table td:first-child {
+            position: sticky;
+            left: 0;
+            background: inherit;
+            z-index: 11;
+            box-shadow: 2px 0 4px rgba(0,0,0,0.05);
+            min-width: 50px;
+        }
+        
+        .table thead th:first-child {
+            z-index: 12;
+        }
+        
+        /* Actions column should be sticky on right */
+        .table th:last-child,
+        .table td:last-child {
+            position: sticky;
+            right: 0;
+            background: inherit;
+            z-index: 11;
+            box-shadow: -2px 0 4px rgba(0,0,0,0.05);
+            min-width: 120px;
+        }
+        
+        .table thead th:last-child {
+            z-index: 12;
+        }
+        
+        .table tbody tr:hover td:first-child,
+        .table tbody tr:hover td:last-child {
+            background-color: #f8f9fa;
+        }
+        
+        /* Enhanced Form Controls */
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            padding: 10px 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+        
+        /* Enhanced Modals */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 12px 12px 0 0;
+            padding: 18px 24px;
+            border: none;
+        }
+        
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+            opacity: 0.8;
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #dee2e6;
+            padding: 16px 24px;
+            background: #f8f9fa;
+        }
+        
+        /* Enhanced Pagination */
+        .pagination {
+            gap: 4px;
+        }
+        
+        .page-link {
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            padding: 6px 12px;
+            font-weight: 500;
+            color: var(--primary-color);
+            background: white;
+            margin: 0 !important;
+            transition: all 0.2s ease;
+        }
+        
+        .page-link:hover {
+            background: #f8f9fa;
+            border-color: var(--primary-color);
+        }
+        
+        .page-item.active .page-link {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+        }
+        
+        /* Badge Enhancements */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        /* Action Buttons in Table */
+        .table .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+        
+        /* Dropdown Enhancements */
+        .dropdown-menu {
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 6px;
+        }
+        
+        .dropdown-item {
+            border-radius: 6px;
+            padding: 8px 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: var(--primary-color);
+        }
+        
+        /* Sidebar Toggle Animation */
+        #sidebar-toggle {
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+        
+        #sidebar-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+        
+        /* Loading State */
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        .loading {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            #sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+            }
+            
+            #main-content {
+                margin-left: 0;
+            }
+            
+            .content-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h4>Data Management</h4>
+        </div>
+        <div class="user-info p-3 text-center border-bottom">
+            <img src="https://via.placeholder.com/64" alt="User Avatar" class="rounded-circle mb-2">
+            <h6 class="mb-0" id="username-display">Welcome</h6>
+        </div>
+        <ul class="nav flex-column mt-3">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="contacts.html" class="nav-link active">
+                    <i class="fas fa-address-book"></i> Contacts
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="api-connections.html" class="nav-link">
+                    <i class="fas fa-plug"></i> API Connections
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="tags.html" class="nav-link">
+                    <i class="fas fa-tags"></i> Tag Management
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="columns.html" class="nav-link">
+                    <i class="fas fa-columns"></i> Column Management
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="settings.html" class="nav-link">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+            <li class="nav-item mt-4">
+                <a href="#" class="nav-link" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <div class="top-bar d-flex justify-content-between align-items-center">
+            <button class="btn btn-light" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="d-flex align-items-center">
+                <span id="current-time" class="me-3"></span>
+            </div>
+        </div>
+
+        <!-- Contact Management Content -->
+        <div class="content-card">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                <div>
+                    <h3 class="mb-1" style="font-weight: 700; color: #1e293b;">
+                        <i class="fas fa-address-book" style="color: var(--primary-color);"></i> 
+                        Contact Management
+                    </h3>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">Manage and organize your contacts efficiently</p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addContactModal" style="padding: 12px 24px;">
+                    <i class="fas fa-plus-circle"></i> Create New Contact
+                </button>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="row g-3 mb-4">
+                <!-- Left Side: Bulk Actions -->
+                <div class="col-lg-6">
+                    <div class="d-flex flex-wrap gap-2">
+                        <!-- Bulk Selection Dropdown -->
+                        <div class="btn-group" id="bulkSelectionGroup" style="display: none;">
+                            <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" id="bulkSelectionBtn">
+                                <i class="fas fa-check-double"></i> Bulk Select
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" id="selectThisPageBtn"><i class="fas fa-file me-2"></i> This Page</a></li>
+                                <li><a class="dropdown-item" href="#" id="selectAllPagesBtn"><i class="fas fa-copy me-2"></i> All Pages</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="deselectAllBtn"><i class="fas fa-times me-2"></i> Deselect All</a></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-outline-secondary" id="bulkAssignBtn" disabled>
+                                <i class="fas fa-user-plus"></i> Assign
+                            </button>
+                            <button class="btn btn-outline-secondary" id="bulkTagBtn" disabled>
+                                <i class="fas fa-tags"></i> Tag
+                            </button>
+                            <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" id="bulkDeleteBtn"><i class="fas fa-trash me-2"></i> Delete Selected</a></li>
+                                <li><a class="dropdown-item" href="#" id="bulkUpdateBtn"><i class="fas fa-edit me-2"></i> Update Status</a></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary" id="importBtn">
+                                <i class="fas fa-file-import"></i> Import
+                            </button>
+                            <div class="btn-group">
+                                <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="fas fa-download"></i> Export
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><h6 class="dropdown-header">Export All Contacts</h6></li>
+                                    <li><a class="dropdown-item" href="#" data-format="csv" data-export-type="all"><i class="fas fa-file-csv me-2"></i> All as CSV</a></li>
+                                    <li><a class="dropdown-item" href="#" data-format="json" data-export-type="all"><i class="fas fa-file-code me-2"></i> All as JSON</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header">Export Selected Only</h6></li>
+                                    <li><a class="dropdown-item" href="#" data-format="csv" data-export-type="selected"><i class="fas fa-check-square me-2"></i> Selected as CSV</a></li>
+                                    <li><a class="dropdown-item" href="#" data-format="json" data-export-type="selected"><i class="fas fa-check-square me-2"></i> Selected as JSON</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Search & Filters -->
+                <div class="col-lg-6">
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <div class="input-group" style="max-width: 280px;">
+                            <span class="input-group-text bg-white border-end-0" style="border-radius: 8px 0 0 8px;">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Search contacts..." style="border-radius: 0 8px 8px 0;">
+                        </div>
+                        
+                        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filterModal">
+                            <i class="fas fa-filter"></i> Filters
+                        </button>
+                        
+                        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#columnModal">
+                            <i class="fas fa-columns"></i> Columns
+                        </button>
+                        
+                        <button class="btn btn-outline-secondary" id="refreshColumnsBtn" title="Refresh column configuration">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Table -->
+            <div style="position: relative;">
+                <div class="alert alert-info py-2 mb-2" style="font-size: 0.85rem;">
+                    <i class="fas fa-arrows-alt-h me-2"></i>
+                    <strong>Tip:</strong> Scroll horizontally to view all columns. First column (checkbox) and Actions column are fixed.
+                </div>
+                <div class="table-responsive" id="contactTableContainer">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr id="tableHeader">
+                                <th>
+                                    <input type="checkbox" class="form-check-input" id="selectAll">
+                                </th>
+                                <!-- Dynamic headers will be inserted here -->
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contactsTableBody">
+                            <!-- Contacts will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 border-top">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="font-weight: 600; color: #64748b;">
+                        <i class="fas fa-list-ul me-2"></i>
+                        Showing <span id="showingCount" style="color: var(--primary-color); font-weight: 700;">0</span> 
+                        of <span id="totalCount" style="color: var(--primary-color); font-weight: 700;">0</span> contacts
+                    </div>
+                    <select class="form-select form-select-sm" id="rowsPerPage" style="width: auto; border-radius: 8px;">
+                        <option value="10">10 per page</option>
+                        <option value="25">25 per page</option>
+                        <option value="50">50 per page</option>
+                        <option value="100">100 per page</option>
+                    </select>
+                </div>
+                <nav>
+                    <ul class="pagination mb-0" id="pagination"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Contact Modal -->
+    <div class="modal fade" id="addContactModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center gap-2">
+                        <i class="fas fa-user-plus"></i> Add New Contact
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addContactForm">
+                        <h6 class="mb-3" style="color: var(--primary-color); font-weight: 600; border-bottom: 2px solid rgba(99, 102, 241, 0.2); padding-bottom: 8px;">
+                            <i class="fas fa-id-card me-2"></i> Basic Information
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-user me-1" style="color: var(--primary-color);"></i>
+                                    Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" name="name" placeholder="Enter full name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-phone me-1" style="color: var(--info-color);"></i>
+                                    Phone
+                                </label>
+                                <input type="tel" class="form-control" name="phone" placeholder="+1 (555) 000-0000">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-envelope me-1" style="color: var(--danger-color);"></i>
+                                    Email
+                                </label>
+                                <input type="email" class="form-control" name="email" placeholder="email@example.com">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-source me-1" style="color: var(--warning-color);"></i>
+                                    Source
+                                </label>
+                                <select class="form-select" name="source">
+                                    <option value="">Select source...</option>
+                                    <option value="Website">🌐 Website</option>
+                                    <option value="Referral">👥 Referral</option>
+                                    <option value="Social Media">📱 Social Media</option>
+                                    <option value="Direct Call">📞 Direct Call</option>
+                                    <option value="Email Campaign">📧 Email Campaign</option>
+                                    <option value="Other">📋 Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <h6 class="mb-3 mt-4" style="color: var(--primary-color); font-weight: 600; border-bottom: 2px solid rgba(99, 102, 241, 0.2); padding-bottom: 8px;">
+                            <i class="fas fa-tasks me-2"></i> Status & Assignment
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-flag me-1" style="color: var(--success-color);"></i>
+                                    Status
+                                </label>
+                                <select class="form-select" name="status">
+                                    <option value="Not Assigned">⚪ Not Assigned</option>
+                                    <option value="Assigned">🔵 Assigned</option>
+                                    <option value="Contacted">🟡 Contacted</option>
+                                    <option value="Qualified">🟢 Qualified</option>
+                                    <option value="Converted">✅ Converted</option>
+                                    <option value="Lost">🔴 Lost</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-toggle-on me-1" style="color: var(--success-color);"></i>
+                                    Opt In
+                                </label>
+                                <select class="form-select" name="opt_in">
+                                    <option value="No">❌ No</option>
+                                    <option value="Yes">✅ Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-user-tie me-1" style="color: var(--secondary-color);"></i>
+                                    Assigned To
+                                </label>
+                                <input type="text" class="form-control" name="assigned_to" placeholder="Enter assignee name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-calendar me-1" style="color: var(--info-color);"></i>
+                                    Assigned At
+                                </label>
+                                <input type="datetime-local" class="form-control" name="assigned_at">
+                            </div>
+                        </div>
+                        
+                        <h6 class="mb-3 mt-4" style="color: var(--primary-color); font-weight: 600; border-bottom: 2px solid rgba(99, 102, 241, 0.2); padding-bottom: 8px;">
+                            <i class="fas fa-tags me-2"></i> Tags
+                        </h6>
+                        <div class="mb-3">
+                            <select class="form-select" name="tags" multiple size="5" style="border: 2px dashed rgba(99, 102, 241, 0.3);">
+                                <!-- Tags will be loaded dynamically -->
+                            </select>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Hold Ctrl (Cmd on Mac) to select multiple tags
+                            </small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="padding: 10px 24px;">
+                        <i class="fas fa-times me-2"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" id="saveContactBtn" style="padding: 10px 28px;">
+                        <i class="fas fa-save me-2"></i> Save Contact
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Contact Modal -->
+    <div class="modal fade" id="editContactModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center gap-2">
+                        <i class="fas fa-user-edit"></i> Edit Contact
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editContactForm">
+                        <input type="hidden" id="editContactId" name="id">
+                        <h6 class="mb-3" style="color: var(--primary-color); font-weight: 600; border-bottom: 2px solid rgba(99, 102, 241, 0.2); padding-bottom: 8px;">
+                            <i class="fas fa-id-card me-2"></i> Basic Information
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-user me-1" style="color: var(--primary-color);"></i>
+                                    Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="editName" name="name" placeholder="Enter full name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-phone me-1" style="color: var(--info-color);"></i>
+                                    Phone
+                                </label>
+                                <input type="tel" class="form-control" id="editPhone" name="phone" placeholder="+1 (555) 000-0000">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-envelope me-1" style="color: var(--danger-color);"></i>
+                                    Email
+                                </label>
+                                <input type="email" class="form-control" id="editEmail" name="email" placeholder="email@example.com">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-source me-1" style="color: var(--warning-color);"></i>
+                                    Source
+                                </label>
+                                <select class="form-select" id="editSource" name="source">
+                                    <option value="">Select source...</option>
+                                    <option value="Website">🌐 Website</option>
+                                    <option value="Referral">👥 Referral</option>
+                                    <option value="Social Media">📱 Social Media</option>
+                                    <option value="Direct Call">📞 Direct Call</option>
+                                    <option value="Email Campaign">📧 Email Campaign</option>
+                                    <option value="Other">📋 Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <h6 class="mb-3 mt-4" style="color: var(--primary-color); font-weight: 600; border-bottom: 2px solid rgba(99, 102, 241, 0.2); padding-bottom: 8px;">
+                            <i class="fas fa-tasks me-2"></i> Status & Assignment
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-flag me-1" style="color: var(--success-color);"></i>
+                                    Status
+                                </label>
+                                <select class="form-select" id="editStatus" name="status">
+                                    <option value="Not Assigned">⚪ Not Assigned</option>
+                                    <option value="Assigned">🔵 Assigned</option>
+                                    <option value="Contacted">🟡 Contacted</option>
+                                    <option value="Qualified">🟢 Qualified</option>
+                                    <option value="Converted">✅ Converted</option>
+                                    <option value="Lost">🔴 Lost</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-toggle-on me-1" style="color: var(--success-color);"></i>
+                                    Opt In
+                                </label>
+                                <select class="form-select" id="editOptIn" name="opt_in">
+                                    <option value="No">❌ No</option>
+                                    <option value="Yes">✅ Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-user-tie me-1" style="color: var(--secondary-color);"></i>
+                                    Assigned To
+                                </label>
+                                <input type="text" class="form-control" id="editAssignedTo" name="assigned_to" placeholder="Enter assignee name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" style="font-weight: 600; color: #475569;">
+                                    <i class="fas fa-calendar me-1" style="color: var(--info-color);"></i>
+                                    Assigned At
+                                </label>
+                                <input type="datetime-local" class="form-control" id="editAssignedAt" name="assigned_at">
+                            </div>
+                        </div>
+                        
+                        <h6 class="mb-3 mt-4" style="color: var(--primary-color); font-weight: 600; border-bottom: 2px solid rgba(99, 102, 241, 0.2); padding-bottom: 8px;">
+                            <i class="fas fa-tags me-2"></i> Tags
+                        </h6>
+                        <div class="mb-3">
+                            <select class="form-select" id="editTags" name="tags" multiple size="5" style="border: 2px dashed rgba(99, 102, 241, 0.3);">
+                                <!-- Tags will be loaded dynamically -->
+                            </select>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Hold Ctrl (Cmd on Mac) to select multiple tags
+                            </small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="padding: 10px 24px;">
+                        <i class="fas fa-times me-2"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" id="updateContactBtn" style="padding: 10px 28px;">
+                        <i class="fas fa-save me-2"></i> Update Contact
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Filter Modal -->
+    <div class="modal fade" id="filterModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filters</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                    <!-- Quick Search -->
+                    <div class="mb-3">
+                        <label class="form-label">Quick Search</label>
+                        <input type="text" class="form-control" id="filterQuickSearch" placeholder="Search by Name, Phone, Email">
+                    </div>
+
+                    <!-- Show Unassigned Only Toggle -->
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="showUnassignedOnly">
+                            <label class="form-check-label" for="showUnassignedOnly">
+                                Show unassigned only
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Filter Mode Tabs -->
+                    <ul class="nav nav-tabs mb-3" id="filterModeTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="simple-filter-tab" data-bs-toggle="tab" data-bs-target="#simple-filter" type="button" role="tab">
+                                <i class="fas fa-list"></i> Simple Filters
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="advanced-filter-tab" data-bs-toggle="tab" data-bs-target="#advanced-filter" type="button" role="tab">
+                                <i class="fas fa-layer-group"></i> Advanced (Grouped)
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="filterModeContent">
+                        
+                        <!-- Simple Filters Tab -->
+                        <div class="tab-pane fade show active" id="simple-filter" role="tabpanel">
+                            
+                            <!-- Date Filters -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Created Date</label>
+                                    <input type="date" class="form-control form-control-sm" id="simpleCreatedStart" placeholder="From">
+                                    <input type="date" class="form-control form-control-sm mt-1" id="simpleCreatedEnd" placeholder="To">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Assigned Date</label>
+                                    <input type="date" class="form-control form-control-sm" id="simpleAssignedStart" placeholder="From">
+                                    <input type="date" class="form-control form-control-sm mt-1" id="simpleAssignedEnd" placeholder="To">
+                                </div>
+                            </div>
+
+                            <!-- Source and Assigned To -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Source</label>
+                                    <select class="form-select form-select-sm" id="simpleSource" multiple size="4">
+                                        <option value="">All sources</option>
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                    <small class="text-muted">Hold Ctrl to select multiple</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Assigned To</label>
+                                    <select class="form-select form-select-sm" id="simpleAssignedTo" multiple size="4">
+                                        <option value="">All users</option>
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                    <small class="text-muted">Hold Ctrl to select multiple</small>
+                                </div>
+                            </div>
+
+                            <!-- Tags and Status -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Tags</label>
+                                    <select class="form-select form-select-sm" id="simpleTags" multiple size="4">
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                    <small class="text-muted">Hold Ctrl to select multiple</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-select form-select-sm" id="simpleStatus" multiple size="4">
+                                        <option value="Not Assigned">Not Assigned</option>
+                                        <option value="Assigned">Assigned</option>
+                                        <option value="In Progress">In Progress</option>
+                                        <option value="Completed">Completed</option>
+                                    </select>
+                                    <small class="text-muted">Hold Ctrl to select multiple</small>
+                                </div>
+                            </div>
+
+                            <!-- Opt-In Status -->
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Opt-In Status</label>
+                                    <select class="form-select form-select-sm" id="simpleOptIn">
+                                        <option value="">All contacts</option>
+                                        <option value="Yes">Opted In (Yes)</option>
+                                        <option value="No">Not Opted In (No)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Advanced Grouped Filters Tab -->
+                        <div class="tab-pane fade" id="advanced-filter" role="tabpanel">
+                            
+                            <!-- Filter Groups Section -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <strong>Filter</strong>
+                                        <span class="text-muted ms-2">Combined with 
+                                            <select class="form-select form-select-sm d-inline-block w-auto" id="globalLogic">
+                                                <option value="AND">AND</option>
+                                                <option value="OR">OR</option>
+                                            </select>
+                                        </span>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-warning" id="addFilterGroup">
+                                        <i class="fas fa-plus"></i> OR Add Group
+                                    </button>
+                                </div>
+
+                                <!-- Filter Groups Container -->
+                                <div id="filterGroupsContainer">
+                                    <!-- Filter groups will be added here dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- How filtering works info -->
+                            <div class="alert alert-light border" id="filteringInfo">
+                                <small>
+                                    <strong>How filtering works:</strong><br>
+                                    <span class="badge bg-warning text-dark">OR Group</span> Any condition within the group needs to match for the contact to be included<br>
+                                    <span class="text-muted">+ Different OR groups are combined with <strong id="globalLogicDisplay">AND</strong> logic (all groups must have at least one matching condition)</span>
+                                </small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Active Filters Display -->
+                    <div id="activeFiltersDisplay" class="mt-3" style="display: none;">
+                        <div class="alert alert-info">
+                            <strong><i class="fas fa-filter"></i> Active Filters:</strong>
+                            <div id="activeFiltersList" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" id="clearFiltersBtn">
+                        <i class="fas fa-times"></i> Clear All
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="applyFiltersBtn">
+                        <i class="fas fa-check"></i> Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Column Settings Modal -->
+    <div class="modal fade" id="columnModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Column Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        Drag columns to reorder. Toggle visibility using the checkboxes.
+                    </div>
+                    <div id="columnList" class="list-group">
+                        <!-- Column items will be loaded dynamically -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveColumnsBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Contacts Modal -->
+    <div class="modal fade" id="importModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Import Contacts</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Step 1: Upload File -->
+                    <div id="importStep1">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> <strong>Step 1:</strong> Upload your CSV file or paste data
+                        </div>
+                        
+                        <!-- Download Sample CSV Button -->
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-outline-success" id="downloadSampleCSV">
+                                <i class="fas fa-download me-2"></i> Download Sample CSV
+                            </button>
+                            <small class="text-muted ms-2">Get a template with sample data</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Upload CSV File</label>
+                            <input type="file" class="form-control" id="csvFileInput" accept=".csv">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Or paste CSV data</label>
+                            <textarea class="form-control" id="csvDataInput" rows="5" placeholder="name,email,phone,source&#10;John Doe,john@example.com,1234567890,Website"></textarea>
+                        </div>
+                        <div class="d-grid">
+                            <button type="button" class="btn btn-primary" id="analyzeCSVBtn">
+                                <i class="fas fa-search"></i> Analyze CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Import Options & Column Mapping -->
+                    <div id="importStep2" style="display: none;">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i> CSV analyzed successfully! Found <strong id="csvRowCount">0</strong> rows.
+                        </div>
+
+                        <!-- Import Mode Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Import Mode</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="importMode" id="importModeNew" value="new" checked>
+                                <label class="btn btn-outline-success" for="importModeNew">
+                                    <i class="fas fa-plus-circle"></i> Add New Contacts
+                                </label>
+                                
+                                <input type="radio" class="btn-check" name="importMode" id="importModeUpdate" value="update">
+                                <label class="btn btn-outline-warning" for="importModeUpdate">
+                                    <i class="fas fa-sync-alt"></i> Update Existing Contacts
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-2">
+                                <span id="importModeHelp">Add new contacts to the database</span>
+                            </small>
+                        </div>
+
+                        <!-- Update Key Selection (shown only for update mode) -->
+                        <div class="mb-4" id="updateKeySection" style="display: none;">
+                            <label class="form-label fw-bold">Update Based On</label>
+                            <select class="form-select" id="updateKey">
+                                <option value="email">Email Address (Recommended)</option>
+                                <option value="phone">Phone Number</option>
+                                <option value="name">Name</option>
+                            </select>
+                            <small class="text-muted">Contacts with matching values will be updated</small>
+                        </div>
+
+                        <!-- Column Mapping -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Column Mapping</label>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Map your CSV columns to database fields
+                            </div>
+                            <div id="columnMappingContainer" class="table-responsive">
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>CSV Column</th>
+                                            <th>Sample Data</th>
+                                            <th>Maps To</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="columnMappingBody">
+                                        <!-- Mapping rows will be inserted here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Preview -->
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#previewData">
+                                <i class="fas fa-eye"></i> Preview First 5 Rows
+                            </button>
+                            <div class="collapse mt-2" id="previewData">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-striped" id="previewTable">
+                                        <!-- Preview will be inserted here -->
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-secondary" id="backToStep1">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                            <button type="button" class="btn btn-success flex-grow-1" id="executeImportBtn">
+                                <i class="fas fa-upload"></i> <span id="importBtnText">Import Contacts</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Assign Modal -->
+    <div class="modal fade" id="bulkAssignModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Assign Selected Contacts</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="bulkAssignForm">
+                        <div class="mb-3">
+                            <label class="form-label">Assign To</label>
+                            <input type="text" class="form-control" name="assignedTo" placeholder="Enter name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" name="status">
+                                <option value="Assigned">Assigned</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Not Assigned">Not Assigned</option>
+                            </select>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> <span id="selectedCountAssign">0</span> contact(s) will be assigned
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmAssignBtn">Assign Contacts</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Tag Modal -->
+    <div class="modal fade" id="bulkTagModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tag Selected Contacts</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="bulkTagForm">
+                        <div class="mb-3">
+                            <label class="form-label">Select Tags</label>
+                            <select class="form-select" name="tagIds" id="bulkTagSelect" multiple size="5">
+                                <!-- Tags will be loaded dynamically -->
+                            </select>
+                            <small class="text-muted">Hold Ctrl (Cmd on Mac) to select multiple tags</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Action</label>
+                            <select class="form-select" name="action" id="tagAction">
+                                <option value="add">Add tags to contacts</option>
+                                <option value="remove">Remove tags from contacts</option>
+                                <option value="replace">Replace all tags with selected</option>
+                            </select>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> <span id="selectedCountTag">0</span> contact(s) will be updated
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmTagBtn">Apply Tags</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Version: 3.2 - Added horizontal scroll to table - TIMESTAMP: 2025-10-31-21:55
+        console.log('🚀 Contacts Page Loaded - Version 3.2 - Horizontal scroll enabled!');
+        console.log('⏰ Loaded at:', new Date().toLocaleTimeString());
+        console.log('📦 Cache Buster: 2025-10-31-21:55');
+        
+        let currentPage = 1;
+        let currentLimit = 10;
+        let allTags = [];
+        let visibleColumns = [];
+        let activeFilters = {};
+        let allSources = [];
+        let allAssignedTo = [];
+        let filterGroups = [];
+        let groupCounter = 0;
+        let conditionCounter = 0;
+        let availableColumns = [];
+
+        // Initialize components
+        document.addEventListener('DOMContentLoaded', () => {
+            initializePage();
+            loadColumnConfiguration();
+            loadFilterOptions();
+        });
+
+        // Initialize page
+        function initializePage() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            loadTags();
+            displayUsername();
+        }
+
+        // Load column configuration and then load contacts
+        async function loadColumnConfiguration() {
+            try {
+                console.log('📡 Fetching column configuration from /api/columns...');
+                const response = await fetch('/api/columns');
+                const data = await response.json();
+                
+                console.log('📥 API Response:', data);
+                
+                if (data.success) {
+                    console.log('✅ Total columns received:', data.columns.length);
+                    
+                    // Filter visible columns (handle both boolean and numeric values)
+                    visibleColumns = data.columns
+                        .filter(col => col.is_visible === 1 || col.is_visible === true || col.is_visible === '1')
+                        .sort((a, b) => a.order_position - b.order_position);
+                    
+                    console.log('👁️ Visible columns count:', visibleColumns.length);
+                    console.log('📋 Visible columns:', visibleColumns.map(c => c.display_name).join(', '));
+                    
+                    buildTableHeaders();
+                    buildDynamicForms(data.columns); // Build forms with ALL columns
+                    loadContacts();
+                    setupEventListeners();
+                }
+            } catch (error) {
+                console.error('Error loading column configuration:', error);
+                // Fallback to default columns
+                visibleColumns = [
+                    { column_name: 'created_at', display_name: 'Created' },
+                    { column_name: 'name', display_name: 'Name' },
+                    { column_name: 'phone', display_name: 'Phone' },
+                    { column_name: 'email', display_name: 'Email' },
+                    { column_name: 'source', display_name: 'Source' },
+                    { column_name: 'status', display_name: 'Status' }
+                ];
+                buildTableHeaders();
+                loadContacts();
+                setupEventListeners();
+            }
+        }
+
+        // Build dynamic forms based on column configuration
+        function buildDynamicForms(columns) {
+            // Only add CUSTOM columns to the existing forms
+            // Use is_custom field if available, otherwise fallback to checking column names
+            const customColumns = columns.filter(col => col.is_custom === 1 || col.is_custom === true);
+            
+            console.log('🎨 Custom columns for forms:', customColumns.length);
+            
+            if (customColumns.length === 0) return; // No custom columns to add
+            
+            // Get the tags field containers (to insert custom fields before them)
+            const addForm = document.getElementById('addContactForm');
+            const editForm = document.getElementById('editContactForm');
+            
+            // Find the Tags header (h6 element) to insert custom columns before it
+            const addTagsHeader = Array.from(addForm.querySelectorAll('h6')).find(el => 
+                el.textContent.includes('Tags')
+            );
+            const editTagsHeader = Array.from(editForm.querySelectorAll('h6')).find(el => 
+                el.textContent.includes('Tags')
+            );
+            
+            // Only proceed if we found the tags headers
+            if (!addTagsHeader || !editTagsHeader) {
+                console.error('❌ Could not find Tags section to insert custom columns');
+                return;
+            }
+            
+            // Add custom columns in rows of 2
+            let addRowDiv = null;
+            let editRowDiv = null;
+            let colCount = 0;
+            
+            customColumns.sort((a, b) => a.order_position - b.order_position).forEach((col) => {
+                // Create new row every 2 columns
+                if (colCount % 2 === 0) {
+                    addRowDiv = document.createElement('div');
+                    addRowDiv.className = 'row';
+                    addForm.insertBefore(addRowDiv, addTagsHeader);
+                    
+                    editRowDiv = document.createElement('div');
+                    editRowDiv.className = 'row';
+                    editForm.insertBefore(editRowDiv, editTagsHeader);
+                }
+                
+                // Create form fields for both add and edit
+                const addField = createCustomFormField(col, false);
+                const editField = createCustomFormField(col, true);
+                
+                addRowDiv.appendChild(addField);
+                editRowDiv.appendChild(editField);
+                
+                colCount++;
+            });
+        }
+
+        // Create form field for CUSTOM columns only
+        function createCustomFormField(column, isEdit) {
+            const colDiv = document.createElement('div');
+            colDiv.className = 'col-md-6 mb-3';
+            
+            const label = document.createElement('label');
+            label.className = 'form-label';
+            label.textContent = column.display_name;
+            
+            const fieldId = isEdit ? `edit${capitalize(column.column_name)}` : '';
+            const fieldName = column.column_name;
+            
+            // Create text input for custom columns (can be enhanced based on data type)
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'form-control';
+            input.placeholder = `Enter ${column.display_name.toLowerCase()}`;
+            
+            if (fieldId) input.id = fieldId;
+            input.name = fieldName;
+            
+            colDiv.appendChild(label);
+            colDiv.appendChild(input);
+            
+            return colDiv;
+        }
+
+        // Capitalize first letter
+        function capitalize(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1).replace(/_/g, '');
+        }
+
+        // Build table headers dynamically
+        function buildTableHeaders() {
+            const headerRow = document.getElementById('tableHeader');
+            const checkboxTh = headerRow.querySelector('th:first-child');
+            const actionsTh = headerRow.querySelector('th:last-child');
+            
+            // Clear existing headers except checkbox and actions
+            headerRow.innerHTML = '';
+            headerRow.appendChild(checkboxTh);
+            
+            // Add visible column headers
+            visibleColumns.forEach(col => {
+                const th = document.createElement('th');
+                th.textContent = col.display_name;
+                th.setAttribute('data-column', col.column_name);
+                headerRow.appendChild(th);
+            });
+            
+            headerRow.appendChild(actionsTh);
+        }
+
+        // Display username
+        async function displayUsername() {
+            try {
+                const response = await fetch('/api/auth/user');
+                const data = await response.json();
+                if (data.username) {
+                    document.getElementById('username-display').textContent = data.username;
+                }
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+            }
+        }
+
+        // Load tags
+        async function loadTags() {
+            try {
+                const response = await fetch('/api/tags');
+                const data = await response.json();
+                if (data.success) {
+                    allTags = data.tags;
+                    populateTagSelects();
+                }
+            } catch (error) {
+                console.error('Error loading tags:', error);
+            }
+        }
+
+        // Populate tag select elements
+        function populateTagSelects() {
+            const tagSelects = document.querySelectorAll('select[name="tags"], select[name="filterTags"]');
+            tagSelects.forEach(select => {
+                select.innerHTML = allTags.map(tag => 
+                    `<option value="${tag.id}">${tag.name}</option>`
+                ).join('');
+            });
+        }
+
+        // Load contacts
+        async function loadContacts(page = 1, limit = 10, search = '', filters = {}) {
+            try {
+                let url = `/api/contacts?page=${page}&limit=${limit}`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                
+                // Add filter parameters
+                if (filters.quickSearch) url += `&quickSearch=${encodeURIComponent(filters.quickSearch)}`;
+                if (filters.showUnassignedOnly) url += `&showUnassignedOnly=true`;
+                if (filters.createdStart) url += `&createdStart=${encodeURIComponent(filters.createdStart)}`;
+                if (filters.createdEnd) url += `&createdEnd=${encodeURIComponent(filters.createdEnd)}`;
+                if (filters.assignedStart) url += `&assignedStart=${encodeURIComponent(filters.assignedStart)}`;
+                if (filters.assignedEnd) url += `&assignedEnd=${encodeURIComponent(filters.assignedEnd)}`;
+                if (filters.sources?.length) url += `&sources=${encodeURIComponent(JSON.stringify(filters.sources))}`;
+                if (filters.assignedTo?.length) url += `&assignedTo=${encodeURIComponent(JSON.stringify(filters.assignedTo))}`;
+                if (filters.tags?.length) url += `&tags=${encodeURIComponent(JSON.stringify(filters.tags))}`;
+                if (filters.statuses?.length) url += `&statuses=${encodeURIComponent(JSON.stringify(filters.statuses))}`;
+                if (filters.optIn !== undefined && filters.optIn !== null) url += `&optIn=${encodeURIComponent(filters.optIn)}`;
+                
+                // Add grouped filters
+                if (filters.groups?.length) url += `&groups=${encodeURIComponent(JSON.stringify(filters.groups))}`;
+                if (filters.globalLogic) url += `&globalLogic=${encodeURIComponent(filters.globalLogic)}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderContacts(data.contacts);
+                    updatePagination(data.pagination);
+                    document.getElementById('showingCount').textContent = data.contacts.length;
+                    document.getElementById('totalCount').textContent = data.pagination.total;
+                }
+            } catch (error) {
+                console.error('Error loading contacts:', error);
+                showToast('Error loading contacts', 'error');
+            }
+        }
+
+        // Render contacts in table
+        function renderContacts(contacts) {
+            const tbody = document.getElementById('contactsTableBody');
+            const colSpan = visibleColumns.length + 2; // +2 for checkbox and actions
+            
+            if (contacts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center">No contacts found</td></tr>`;
+                return;
+            }
+            
+            tbody.innerHTML = contacts.map(contact => {
+                let row = '<tr>';
+                
+                // Checkbox column
+                row += `<td><input type="checkbox" class="form-check-input contact-checkbox" value="${contact.id}"></td>`;
+                
+                // Dynamic columns based on visibility
+                visibleColumns.forEach(col => {
+                    row += `<td>${getCellValue(contact, col.column_name)}</td>`;
+                });
+                
+                // Actions column
+                row += `<td>
+                    <button class="btn btn-sm btn-link" onclick="editContact(${contact.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-link text-danger" onclick="deleteContact(${contact.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>`;
+                
+                row += '</tr>';
+                return row;
+            }).join('');
+            
+            updateBulkActionButtons();
+        }
+
+        // Get cell value based on column name
+        function getCellValue(contact, columnName) {
+            switch(columnName) {
+                case 'created_at':
+                case 'created':
+                    return formatDate(contact.created_at);
+                case 'assigned_at':
+                    return formatDate(contact.assigned_at);
+                case 'name':
+                    return contact.name || '-';
+                case 'phone':
+                    return contact.phone || '-';
+                case 'email':
+                    return contact.email || '-';
+                case 'source':
+                    return contact.source || '-';
+                case 'opt_in':
+                    return contact.opt_in || 'No';
+                case 'assigned_to':
+                    return contact.assigned_to || '-';
+                case 'tags':
+                    return renderTags(contact.tags);
+                case 'status':
+                    return `<span class="badge bg-info">${contact.status || 'Not Assigned'}</span>`;
+                default:
+                    // For custom columns
+                    return contact[columnName] || '-';
+            }
+        }
+
+        // Update pagination
+        function updatePagination(pagination) {
+            const paginationEl = document.getElementById('pagination');
+            const pages = [];
+            
+            for (let i = 1; i <= pagination.totalPages; i++) {
+                pages.push(`
+                    <li class="page-item ${i === pagination.page ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${i}); return false;">${i}</a>
+                    </li>
+                `);
+            }
+            
+            paginationEl.innerHTML = pages.join('');
+        }
+
+        // Change page
+        function changePage(page) {
+            currentPage = page;
+            const search = document.getElementById('searchInput').value;
+            const limit = document.getElementById('rowsPerPage').value;
+            loadContacts(page, limit, search);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Sidebar toggle
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => {
+                    document.getElementById('sidebar').classList.toggle('collapsed');
+                    document.getElementById('main-content').classList.toggle('expanded');
+                });
+            }
+
+            // Logout
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    try {
+                        const response = await fetch('/api/auth/logout', { method: 'POST' });
+                        if (response.ok) {
+                            window.location.href = '/';
+                        }
+                    } catch (error) {
+                        console.error('Logout failed:', error);
+                    }
+                });
+            }
+
+            // Save contact button
+            const saveContactBtn = document.getElementById('saveContactBtn');
+            if (saveContactBtn) {
+                saveContactBtn.addEventListener('click', saveContact);
+            }
+            
+            // Update contact button
+            const updateContactBtn = document.getElementById('updateContactBtn');
+            if (updateContactBtn) {
+                updateContactBtn.addEventListener('click', updateContact);
+            }
+
+            // Search
+            const searchBtn = document.getElementById('searchBtn');
+            const searchInput = document.getElementById('searchInput');
+            if (searchBtn) {
+                searchBtn.addEventListener('click', performSearch);
+            }
+            if (searchInput) {
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') performSearch();
+                });
+            }
+
+            // Rows per page
+            const rowsPerPage = document.getElementById('rowsPerPage');
+            if (rowsPerPage) {
+                rowsPerPage.addEventListener('change', (e) => {
+                    currentLimit = parseInt(e.target.value);
+                    loadContacts(1, currentLimit, searchInput?.value || '');
+                });
+            }
+
+            // Select all checkbox
+            const selectAll = document.getElementById('selectAll');
+            if (selectAll) {
+                selectAll.addEventListener('change', (e) => {
+                    document.querySelectorAll('.contact-checkbox').forEach(cb => {
+                        cb.checked = e.target.checked;
+                    });
+                    updateBulkActionButtons();
+                    updateBulkSelectionButton();
+                });
+            }
+
+            // Bulk delete
+            document.getElementById('bulkDeleteBtn')?.addEventListener('click', bulkDelete);
+
+            // Bulk assign
+            document.getElementById('bulkAssignBtn')?.addEventListener('click', openBulkAssignModal);
+            document.getElementById('confirmAssignBtn')?.addEventListener('click', bulkAssign);
+
+            // Bulk tag
+            document.getElementById('bulkTagBtn')?.addEventListener('click', openBulkTagModal);
+            document.getElementById('confirmTagBtn')?.addEventListener('click', bulkTag);
+
+            // Import button
+            const importBtn = document.getElementById('importBtn');
+            if (importBtn) {
+                importBtn.addEventListener('click', () => {
+                    resetImportModal();
+                    const modal = new bootstrap.Modal(document.getElementById('importModal'));
+                    modal.show();
+                });
+            }
+
+            // CSV file input
+            const csvFileInput = document.getElementById('csvFileInput');
+            if (csvFileInput) {
+                csvFileInput.addEventListener('change', handleFileSelect);
+            }
+
+            // Download Sample CSV button
+            document.getElementById('downloadSampleCSV')?.addEventListener('click', downloadSampleCSV);
+
+            // Analyze CSV button
+            document.getElementById('analyzeCSVBtn')?.addEventListener('click', analyzeCSV);
+
+            // Back to step 1
+            document.getElementById('backToStep1')?.addEventListener('click', () => {
+                document.getElementById('importStep1').style.display = 'block';
+                document.getElementById('importStep2').style.display = 'none';
+            });
+
+            // Execute import button
+            document.getElementById('executeImportBtn')?.addEventListener('click', executeImport);
+
+            // Import mode change
+            document.querySelectorAll('input[name="importMode"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const updateSection = document.getElementById('updateKeySection');
+                    const helpText = document.getElementById('importModeHelp');
+                    const btnText = document.getElementById('importBtnText');
+                    
+                    if (e.target.value === 'update') {
+                        updateSection.style.display = 'block';
+                        helpText.textContent = 'Update existing contacts based on matching field';
+                        btnText.textContent = 'Update Contacts';
+                    } else {
+                        updateSection.style.display = 'none';
+                        helpText.textContent = 'Add new contacts to the database';
+                        btnText.textContent = 'Import Contacts';
+                    }
+                });
+            });
+
+            // Export buttons
+            document.querySelectorAll('[data-format]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const format = e.target.getAttribute('data-format');
+                    const exportType = e.target.getAttribute('data-export-type') || 'all';
+                    exportContacts(format, exportType);
+                });
+            });
+
+            // Contact checkboxes
+            document.addEventListener('change', (e) => {
+                if (e.target.classList.contains('contact-checkbox')) {
+                    updateBulkActionButtons();
+                    updateBulkSelectionButton();
+                }
+            });
+
+            // Bulk selection event listeners
+            document.getElementById('selectThisPageBtn')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                selectThisPage();
+            });
+
+            document.getElementById('selectAllPagesBtn')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                selectAllPages();
+            });
+
+            document.getElementById('deselectAllBtn')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                deselectAll();
+            });
+
+            // Column settings button
+            document.getElementById('saveColumnsBtn')?.addEventListener('click', saveColumnSettings);
+
+            // Load columns when modal opens
+            document.getElementById('columnModal')?.addEventListener('show.bs.modal', loadColumnSettings);
+
+            // Refresh columns button
+            const refreshColumnsBtn = document.getElementById('refreshColumnsBtn');
+            if (refreshColumnsBtn) {
+                refreshColumnsBtn.addEventListener('click', async () => {
+                    console.log('🔄 Manual column refresh triggered...');
+                    await loadColumnConfiguration();
+                    await loadContacts(currentPage, currentLimit, searchInput?.value || '');
+                    showToast('✅ Columns refreshed successfully!', 'success');
+                });
+            }
+
+            // Filter buttons
+            document.getElementById('applyFiltersBtn')?.addEventListener('click', applyFilters);
+            document.getElementById('clearFiltersBtn')?.addEventListener('click', clearFilters);
+            document.getElementById('addFilterGroup')?.addEventListener('click', addFilterGroup);
+
+            // Global logic change updates display
+            document.getElementById('globalLogic')?.addEventListener('change', function() {
+                const display = document.getElementById('globalLogicDisplay');
+                if (display) {
+                    display.textContent = this.value;
+                }
+            });
+
+            // Load filter options when modal opens
+            document.getElementById('filterModal')?.addEventListener('show.bs.modal', () => {
+                loadFilterOptions();
+            });
+        }
+
+        // Export contacts
+        async function exportContacts(format, exportType = 'all') {
+            try {
+                let url = `/api/contacts/export?format=${format}`;
+                let selectedIds = [];
+                
+                // If exporting selected contacts
+                if (exportType === 'selected') {
+                    selectedIds = getSelectedContactIdsForBulk();
+                    
+                    if (selectedIds.length === 0) {
+                        showToast('Please select contacts to export', 'warning');
+                        return;
+                    }
+                    
+                    // Use POST for selected contacts
+                    const response = await fetch('/api/contacts/export-selected', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            format: format,
+                            contactIds: selectedIds
+                        })
+                    });
+                    
+                    if (format === 'csv') {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `contacts_selected_${selectedIds.length}_${new Date().toISOString().split('T')[0]}.csv`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        showToast(`${selectedIds.length} contacts exported successfully`, 'success');
+                    } else {
+                        const data = await response.json();
+                        const blob = new Blob([JSON.stringify(data.contacts, null, 2)], { type: 'application/json' });
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `contacts_selected_${selectedIds.length}_${new Date().toISOString().split('T')[0]}.json`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        showToast(`${selectedIds.length} contacts exported successfully`, 'success');
+                    }
+                } else {
+                    // Export all contacts (existing functionality)
+                    const response = await fetch(url);
+                    
+                    if (format === 'csv') {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `contacts_all_${new Date().toISOString().split('T')[0]}.csv`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        showToast('All contacts exported successfully', 'success');
+                    } else {
+                        const data = await response.json();
+                        const blob = new Blob([JSON.stringify(data.contacts, null, 2)], { type: 'application/json' });
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `contacts_all_${new Date().toISOString().split('T')[0]}.json`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        showToast('All contacts exported successfully', 'success');
+                    }
+                }
+            } catch (error) {
+                console.error('Error exporting contacts:', error);
+                showToast('Error exporting contacts', 'error');
+            }
+        }
+
+        // Global import data
+        let parsedCSVData = null;
+        let csvHeaders = [];
+
+        // Download sample CSV with one row of sample data
+        async function downloadSampleCSV() {
+            try {
+                // Get all columns from column_config
+                const response = await fetch('/api/columns');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const columns = data.columns.filter(col => 
+                        col.column_name !== 'id' && 
+                        col.column_name !== 'created_at' && 
+                        col.column_name !== 'updated_at'
+                    );
+                    
+                    // Create headers
+                    const headers = columns.map(col => col.column_name);
+                    headers.push('tags'); // Add tags column
+                    
+                    // Create sample data row
+                    const sampleData = columns.map(col => {
+                        switch(col.column_name) {
+                            case 'name': return 'John Doe';
+                            case 'email': return 'john.doe@example.com';
+                            case 'phone': return '1234567890';
+                            case 'company': return 'Example Corp';
+                            case 'source': return 'Website';
+                            case 'status': return 'New';
+                            case 'opt_in': return '1';
+                            case 'assigned_to': return 'Agent Name';
+                            case 'assigned_at': return '2025-10-31';
+                            case 'notes': return 'Sample notes here';
+                            default: return `Sample ${col.display_name || col.column_name}`;
+                        }
+                    });
+                    sampleData.push('Lead,Hot'); // Sample tags
+                    
+                    // Create CSV content
+                    const csvContent = [
+                        headers.join(','),
+                        sampleData.map(value => `"${value}"`).join(',')
+                    ].join('\n');
+                    
+                    // Create and download file
+                    const blob = new Blob([csvContent], { type: 'text/csv' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'sample_contacts.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    showToast('Sample CSV downloaded successfully', 'success');
+                } else {
+                    showToast('Error loading column configuration', 'error');
+                }
+            } catch (error) {
+                console.error('Error downloading sample CSV:', error);
+                showToast('Error downloading sample CSV', 'error');
+            }
+        }
+
+        // Reset import modal
+        function resetImportModal() {
+            document.getElementById('importStep1').style.display = 'block';
+            document.getElementById('importStep2').style.display = 'none';
+            document.getElementById('csvDataInput').value = '';
+            document.getElementById('csvFileInput').value = '';
+            document.getElementById('importModeNew').checked = true;
+            document.getElementById('updateKeySection').style.display = 'none';
+            parsedCSVData = null;
+            csvHeaders = [];
+        }
+
+        // Handle CSV file selection
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('csvDataInput').value = e.target.result;
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Analyze CSV and show mapping
+        async function analyzeCSV() {
+            const csvData = document.getElementById('csvDataInput').value;
+            
+            if (!csvData.trim()) {
+                showToast('Please provide CSV data', 'error');
+                return;
+            }
+
+            try {
+                // Parse CSV
+                const lines = csvData.trim().split('\n');
+                
+                if (lines.length < 2) {
+                    showToast('CSV must have at least a header row and one data row', 'error');
+                    return;
+                }
+
+                // Parse header
+                csvHeaders = parseCSVLine(lines[0]);
+                
+                // Parse data rows
+                parsedCSVData = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line) continue;
+
+                    const values = parseCSVLine(line);
+                    const row = {};
+                    csvHeaders.forEach((header, index) => {
+                        row[header] = values[index] || '';
+                    });
+                    parsedCSVData.push(row);
+                }
+
+                if (parsedCSVData.length === 0) {
+                    showToast('No data rows found in CSV', 'error');
+                    return;
+                }
+
+                // Show step 2
+                document.getElementById('csvRowCount').textContent = parsedCSVData.length;
+                buildColumnMapping();
+                buildPreviewTable();
+                document.getElementById('importStep1').style.display = 'none';
+                document.getElementById('importStep2').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error analyzing CSV:', error);
+                showToast('Error analyzing CSV: ' + error.message, 'error');
+            }
+        }
+
+        // Parse CSV line (handles quoted fields)
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current.trim());
+
+            return result;
+        }
+
+        // Build column mapping interface
+        async function buildColumnMapping() {
+            const tbody = document.getElementById('columnMappingBody');
+            
+            // Get available database fields
+            const dbFields = [
+                { value: '', label: '-- Skip Column --' },
+                { value: 'name', label: 'Name' },
+                { value: 'email', label: 'Email' },
+                { value: 'phone', label: 'Phone' },
+                { value: 'source', label: 'Source' },
+                { value: 'opt_in', label: 'Opt In (Yes/No)' },
+                { value: 'status', label: 'Status' },
+                { value: 'assigned_to', label: 'Assigned To' },
+                { value: 'assigned_at', label: 'Assigned At' }
+            ];
+
+            // Try to fetch custom columns
+            try {
+                const response = await fetch('/api/columns');
+                const data = await response.json();
+                if (data.success) {
+                    data.columns.forEach(col => {
+                        if (!['created', 'created_at', 'updated_at', 'id'].includes(col.column_name)) {
+                            if (!dbFields.find(f => f.value === col.column_name)) {
+                                dbFields.push({ value: col.column_name, label: col.display_name });
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading custom columns:', error);
+            }
+
+            tbody.innerHTML = csvHeaders.map((header, index) => {
+                const sampleData = parsedCSVData[0][header] || '';
+                const autoMatch = autoMatchColumn(header, dbFields);
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(header)}</strong></td>
+                        <td><code>${escapeHtml(sampleData.substring(0, 30))}${sampleData.length > 30 ? '...' : ''}</code></td>
+                        <td>
+                            <select class="form-select form-select-sm column-mapping" data-csv-column="${escapeHtml(header)}">
+                                ${dbFields.map(field => 
+                                    `<option value="${field.value}" ${field.value === autoMatch ? 'selected' : ''}>${field.label}</option>`
+                                ).join('')}
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Auto-match CSV column to database field
+        function autoMatchColumn(csvHeader, dbFields) {
+            const normalized = csvHeader.toLowerCase().trim();
+            
+            const matches = {
+                'name': ['name', 'full name', 'fullname', 'contact name', 'customer name'],
+                'email': ['email', 'e-mail', 'email address', 'mail'],
+                'phone': ['phone', 'telephone', 'mobile', 'phone number', 'contact number', 'cell'],
+                'source': ['source', 'lead source', 'origin', 'channel'],
+                'opt_in': ['opt in', 'optin', 'opt-in', 'consent', 'subscribed'],
+                'status': ['status', 'state', 'stage'],
+                'assigned_to': ['assigned to', 'assigned', 'owner', 'agent'],
+                'assigned_at': ['assigned at', 'assigned date', 'assignment date']
+            };
+
+            for (const [field, keywords] of Object.entries(matches)) {
+                if (keywords.some(keyword => normalized.includes(keyword))) {
+                    return field;
+                }
+            }
+
+            return '';
+        }
+
+        // Build preview table
+        function buildPreviewTable() {
+            const table = document.getElementById('previewTable');
+            const previewCount = Math.min(5, parsedCSVData.length);
+            
+            let html = '<thead><tr>';
+            csvHeaders.forEach(header => {
+                html += `<th>${escapeHtml(header)}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            for (let i = 0; i < previewCount; i++) {
+                html += '<tr>';
+                csvHeaders.forEach(header => {
+                    const value = parsedCSVData[i][header] || '';
+                    html += `<td>${escapeHtml(value)}</td>`;
+                });
+                html += '</tr>';
+            }
+
+            html += '</tbody>';
+            table.innerHTML = html;
+        }
+
+        // Execute import
+        async function executeImport() {
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            const updateKey = document.getElementById('updateKey').value;
+
+            // Build mapping
+            const mapping = {};
+            document.querySelectorAll('.column-mapping').forEach(select => {
+                const csvColumn = select.getAttribute('data-csv-column');
+                const dbField = select.value;
+                if (dbField) {
+                    mapping[csvColumn] = dbField;
+                }
+            });
+
+            // Validate mapping
+            if (Object.keys(mapping).length === 0) {
+                showToast('Please map at least one column', 'error');
+                return;
+            }
+
+            // Transform data based on mapping
+            const contacts = parsedCSVData.map(row => {
+                const contact = {};
+                for (const [csvColumn, dbField] of Object.entries(mapping)) {
+                    contact[dbField] = row[csvColumn] || null;
+                }
+                return contact;
+            });
+
+            // Send to API
+            const btn = document.getElementById('executeImportBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Processing...';
+
+            try {
+                const response = await fetch('/api/contacts/import', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        contacts,
+                        mode,
+                        updateKey: mode === 'update' ? updateKey : null
+                    })
+                });
+
+                const data = await response.json();
+
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-upload"></i> ${mode === 'update' ? 'Update' : 'Import'} Contacts`;
+
+                if (data.success) {
+                    showToast(data.message || `Successfully processed ${data.imported || data.updated} contacts`, 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('importModal')).hide();
+                    resetImportModal();
+                    loadContacts(currentPage, currentLimit);
+                } else {
+                    showToast(data.message || 'Error processing contacts', 'error');
+                }
+            } catch (error) {
+                console.error('Error importing contacts:', error);
+                showToast('Error importing contacts', 'error');
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-upload"></i> ${mode === 'update' ? 'Update' : 'Import'} Contacts`;
+            }
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Save contact
+        async function saveContact() {
+            const form = document.getElementById('addContactForm');
+            const formData = new FormData(form);
+            
+            // Dynamically collect all form fields
+            const contactData = {};
+            for (let [key, value] of formData.entries()) {
+                if (key === 'tags') continue; // Handle tags separately
+                contactData[key] = value || null;
+            }
+            
+            // Handle tags separately
+            contactData.tags = Array.from(form.querySelectorAll('select[name="tags"] option:checked')).map(o => o.value);
+            
+            // Set defaults for required fields
+            if (!contactData.status) contactData.status = 'Not Assigned';
+            if (!contactData.opt_in) contactData.opt_in = 'No';
+
+            try {
+                const response = await fetch('/api/contacts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(contactData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Contact created successfully', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('addContactModal')).hide();
+                    form.reset();
+                    loadContacts(currentPage, currentLimit);
+                } else {
+                    showToast(data.message || 'Error creating contact', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving contact:', error);
+                showToast('Error saving contact', 'error');
+            }
+        }
+
+        // Delete contact
+        async function deleteContact(id) {
+            if (!confirm('Are you sure you want to delete this contact?')) return;
+
+            try {
+                const response = await fetch(`/api/contacts/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Contact deleted successfully', 'success');
+                    loadContacts(currentPage, currentLimit);
+                } else {
+                    showToast(data.message || 'Error deleting contact', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting contact:', error);
+                showToast('Error deleting contact', 'error');
+            }
+        }
+
+        // Bulk delete
+        async function bulkDelete() {
+            const selected = getSelectedContactIdsForBulk();
+            if (selected.length === 0) {
+                showToast('Please select contacts to delete', 'error');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete ${selected.length} contact(s)?`)) return;
+
+            try {
+                const response = await fetch('/api/contacts/bulk/delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ contactIds: selected })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    loadContacts(currentPage, currentLimit);
+                } else {
+                    showToast(data.message || 'Error deleting contacts', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting contacts:', error);
+                showToast('Error deleting contacts', 'error');
+            }
+        }
+
+        // Open bulk assign modal
+        function openBulkAssignModal() {
+            const selected = getSelectedContactIdsForBulk();
+            if (selected.length === 0) {
+                showToast('Please select contacts to assign', 'error');
+                return;
+            }
+
+            document.getElementById('selectedCountAssign').textContent = selected.length;
+            const modal = new bootstrap.Modal(document.getElementById('bulkAssignModal'));
+            modal.show();
+        }
+
+        // Bulk assign contacts
+        async function bulkAssign() {
+            const selected = getSelectedContactIdsForBulk();
+            const form = document.getElementById('bulkAssignForm');
+            const formData = new FormData(form);
+
+            const assignData = {
+                contactIds: selected,
+                assignedTo: formData.get('assignedTo'),
+                status: formData.get('status'),
+                assignedAt: new Date().toISOString()
+            };
+
+            if (!assignData.assignedTo) {
+                showToast('Please enter a name to assign to', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/contacts/bulk/assign', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(assignData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(`${selected.length} contact(s) assigned successfully`, 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('bulkAssignModal')).hide();
+                    form.reset();
+                    loadContacts(currentPage, currentLimit);
+                } else {
+                    showToast(data.message || 'Error assigning contacts', 'error');
+                }
+            } catch (error) {
+                console.error('Error assigning contacts:', error);
+                showToast('Error assigning contacts', 'error');
+            }
+        }
+
+        // Open bulk tag modal
+        function openBulkTagModal() {
+            const selected = getSelectedContactIdsForBulk();
+            if (selected.length === 0) {
+                showToast('Please select contacts to tag', 'error');
+                return;
+            }
+
+            // Populate tag select
+            const tagSelect = document.getElementById('bulkTagSelect');
+            tagSelect.innerHTML = allTags.map(tag => 
+                `<option value="${tag.id}">${tag.name}</option>`
+            ).join('');
+
+            document.getElementById('selectedCountTag').textContent = selected.length;
+            const modal = new bootstrap.Modal(document.getElementById('bulkTagModal'));
+            modal.show();
+        }
+
+        // Bulk tag contacts
+        async function bulkTag() {
+            const selected = getSelectedContactIdsForBulk();
+            const tagSelect = document.getElementById('bulkTagSelect');
+            const selectedTags = Array.from(tagSelect.selectedOptions).map(opt => parseInt(opt.value));
+            const action = document.getElementById('tagAction').value;
+
+            if (selectedTags.length === 0) {
+                showToast('Please select at least one tag', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/contacts/bulk/tag', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contactIds: selected,
+                        tagIds: selectedTags,
+                        action: action
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(`Tags ${action === 'add' ? 'added to' : action === 'remove' ? 'removed from' : 'updated for'} ${selected.length} contact(s)`, 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('bulkTagModal')).hide();
+                    loadContacts(currentPage, currentLimit);
+                } else {
+                    showToast(data.message || 'Error tagging contacts', 'error');
+                }
+            } catch (error) {
+                console.error('Error tagging contacts:', error);
+                showToast('Error tagging contacts', 'error');
+            }
+        }
+
+        // Get selected contact IDs
+        function getSelectedContactIds() {
+            return Array.from(document.querySelectorAll('.contact-checkbox:checked')).map(cb => parseInt(cb.value));
+        }
+
+        // Update bulk action buttons
+        function updateBulkActionButtons() {
+            const selected = getSelectedContactIds();
+            const bulkButtons = document.querySelectorAll('#bulkAssignBtn, #bulkTagBtn');
+            bulkButtons.forEach(btn => {
+                btn.disabled = selected.length === 0;
+            });
+        }
+
+        // Update bulk selection button visibility
+        function updateBulkSelectionButton() {
+            const anyChecked = document.querySelectorAll('.contact-checkbox:checked').length > 0;
+            const bulkSelectionGroup = document.getElementById('bulkSelectionGroup');
+            if (bulkSelectionGroup) {
+                bulkSelectionGroup.style.display = anyChecked ? 'inline-block' : 'none';
+            }
+        }
+
+        // Select all contacts on current page
+        function selectThisPage() {
+            document.querySelectorAll('.contact-checkbox').forEach(cb => {
+                cb.checked = true;
+            });
+            document.getElementById('selectAll').checked = true;
+            updateBulkActionButtons();
+            updateBulkSelectionButton();
+            showToast(`Selected ${document.querySelectorAll('.contact-checkbox:checked').length} contacts on this page`, 'success');
+        }
+
+        // Select all contacts across all pages
+        let allPagesSelected = false;
+        let allContactIds = [];
+
+        async function selectAllPages() {
+            try {
+                // Show loading
+                showToast('Loading all contact IDs...', 'info');
+                
+                // Fetch all contact IDs
+                const response = await fetch('/api/contacts/all-ids');
+                const data = await response.json();
+                
+                if (data.success) {
+                    allContactIds = data.contactIds;
+                    allPagesSelected = true;
+                    
+                    // Check all visible checkboxes
+                    document.querySelectorAll('.contact-checkbox').forEach(cb => {
+                        cb.checked = true;
+                    });
+                    document.getElementById('selectAll').checked = true;
+                    
+                    updateBulkActionButtons();
+                    updateBulkSelectionButton();
+                    showToast(`Selected all ${allContactIds.length} contacts across all pages`, 'success');
+                } else {
+                    showToast('Failed to load all contact IDs', 'danger');
+                }
+            } catch (error) {
+                console.error('Error selecting all pages:', error);
+                showToast('Error selecting all contacts', 'danger');
+            }
+        }
+
+        // Deselect all contacts
+        function deselectAll() {
+            document.querySelectorAll('.contact-checkbox').forEach(cb => {
+                cb.checked = false;
+            });
+            document.getElementById('selectAll').checked = false;
+            allPagesSelected = false;
+            allContactIds = [];
+            updateBulkActionButtons();
+            updateBulkSelectionButton();
+            showToast('All selections cleared', 'info');
+        }
+
+        // Get selected contact IDs (considering all pages selection)
+        function getSelectedContactIdsForBulk() {
+            if (allPagesSelected) {
+                return allContactIds;
+            }
+            return getSelectedContactIds();
+        }
+
+        // Perform search
+        function performSearch() {
+            const search = document.getElementById('searchInput').value;
+            loadContacts(1, currentLimit, search, activeFilters);
+        }
+
+        // Load filter options (sources, assigned to, tags)
+        // Load available columns for filtering
+        async function loadAvailableColumns() {
+            try {
+                const response = await fetch('/api/columns');
+                if (response.ok) {
+                    const data = await response.json();
+                    availableColumns = data.columns || [];
+                }
+            } catch (error) {
+                console.error('Error loading columns:', error);
+                availableColumns = [
+                    { column_name: 'name', display_name: 'Name' },
+                    { column_name: 'email', display_name: 'Email' },
+                    { column_name: 'phone', display_name: 'Phone' },
+                    { column_name: 'source', display_name: 'Source' },
+                    { column_name: 'status', display_name: 'Status' },
+                    { column_name: 'assigned_to', display_name: 'Assigned To' },
+                    { column_name: 'opt_in', display_name: 'Opt-In' }
+                ];
+            }
+        }
+
+        async function loadFilterOptions() {
+            try {
+                await loadAvailableColumns();
+                
+                // Load unique sources and assigned to values
+                const sourcesResponse = await fetch('/api/contacts/filter-options');
+                if (sourcesResponse.ok) {
+                    const sourcesData = await sourcesResponse.json();
+                    allSources = sourcesData.sources || [];
+                    allAssignedTo = sourcesData.assignedTo || [];
+
+                    // Populate simple filter dropdowns
+                    const simpleSourceSelect = document.getElementById('simpleSource');
+                    if (simpleSourceSelect) {
+                        simpleSourceSelect.innerHTML = '<option value="">All sources</option>' + 
+                            allSources.map(s => `<option value="${s}">${s}</option>`).join('');
+                    }
+
+                    const simpleAssignedSelect = document.getElementById('simpleAssignedTo');
+                    if (simpleAssignedSelect) {
+                        simpleAssignedSelect.innerHTML = '<option value="">All users</option>' + 
+                            allAssignedTo.map(a => `<option value="${a}">${a}</option>`).join('');
+                    }
+
+                    // Populate simple tags dropdown
+                    const simpleTagsSelect = document.getElementById('simpleTags');
+                    if (simpleTagsSelect && allTags.length > 0) {
+                        simpleTagsSelect.innerHTML = allTags.map(tag => 
+                            `<option value="${tag.id}">${tag.name}</option>`
+                        ).join('');
+                    }
+                }
+
+                // Initialize with one empty group if none exist (for advanced mode)
+                if (filterGroups.length === 0) {
+                    addFilterGroup();
+                }
+            } catch (error) {
+                console.error('Error loading filter options:', error);
+            }
+        }
+
+        // Add a new filter group
+        function addFilterGroup() {
+            const groupId = `group_${++groupCounter}`;
+            const group = {
+                id: groupId,
+                conditions: []
+            };
+            filterGroups.push(group);
+            renderFilterGroups();
+        }
+
+        // Add condition to a group
+        function addConditionToGroup(groupId) {
+            const group = filterGroups.find(g => g.id === groupId);
+            if (group) {
+                const conditionId = `condition_${++conditionCounter}`;
+                group.conditions.push({
+                    id: conditionId,
+                    column: '',
+                    operator: 'equals',
+                    value: ''
+                });
+                renderFilterGroups();
+            }
+        }
+
+        // Remove a condition
+        function removeCondition(groupId, conditionId) {
+            const group = filterGroups.find(g => g.id === groupId);
+            if (group) {
+                group.conditions = group.conditions.filter(c => c.id !== conditionId);
+                if (group.conditions.length === 0) {
+                    // Remove group if no conditions left
+                    filterGroups = filterGroups.filter(g => g.id !== groupId);
+                }
+                renderFilterGroups();
+            }
+        }
+
+        // Remove entire group
+        function removeFilterGroup(groupId) {
+            filterGroups = filterGroups.filter(g => g.id !== groupId);
+            if (filterGroups.length === 0) {
+                addFilterGroup(); // Keep at least one group
+            }
+            renderFilterGroups();
+        }
+
+        // Get operators for a column type
+        function getOperatorsForColumn(columnName) {
+            const dateColumns = ['created_at', 'assigned_at', 'created', 'assigned'];
+            const numericColumns = ['id'];
+            const textColumns = ['name', 'email', 'phone', 'source', 'assigned_to'];
+            const selectColumns = ['status', 'opt_in'];
+
+            if (dateColumns.includes(columnName)) {
+                return [
+                    { value: 'equals', label: 'equals' },
+                    { value: 'not_equals', label: 'not equals' },
+                    { value: 'greater_than', label: 'after' },
+                    { value: 'less_than', label: 'before' },
+                    { value: 'between', label: 'between' }
+                ];
+            } else if (numericColumns.includes(columnName)) {
+                return [
+                    { value: 'equals', label: 'equals' },
+                    { value: 'not_equals', label: 'not equals' },
+                    { value: 'greater_than', label: 'greater than' },
+                    { value: 'less_than', label: 'less than' },
+                    { value: 'between', label: 'between' }
+                ];
+            } else if (selectColumns.includes(columnName)) {
+                return [
+                    { value: 'equals', label: 'is' },
+                    { value: 'not_equals', label: 'is not' },
+                    { value: 'in', label: 'in' }
+                ];
+            } else {
+                return [
+                    { value: 'equals', label: 'equals' },
+                    { value: 'not_equals', label: 'not equals' },
+                    { value: 'contains', label: 'contains' },
+                    { value: 'not_contains', label: 'does not contain' },
+                    { value: 'starts_with', label: 'starts with' },
+                    { value: 'ends_with', label: 'ends with' },
+                    { value: 'is_empty', label: 'is empty' },
+                    { value: 'is_not_empty', label: 'is not empty' }
+                ];
+            }
+        }
+
+        // Get value input for a column
+        function getValueInputForColumn(groupId, condition) {
+            const columnName = condition.column;
+            const dateColumns = ['created_at', 'assigned_at', 'created', 'assigned'];
+            
+            if (!columnName) {
+                return '<input type="text" class="form-control form-control-sm" placeholder="Enter value" disabled>';
+            }
+
+            if (condition.operator === 'is_empty' || condition.operator === 'is_not_empty') {
+                return '<input type="text" class="form-control form-control-sm" placeholder="No value needed" disabled>';
+            }
+
+            if (condition.operator === 'between') {
+                const inputType = dateColumns.includes(columnName) ? 'date' : 'text';
+                return `
+                    <div class="d-flex gap-1">
+                        <input type="${inputType}" class="form-control form-control-sm condition-value-start" 
+                            data-group="${groupId}" data-condition="${condition.id}" 
+                            placeholder="From" value="${condition.valueStart || ''}">
+                        <span class="align-self-center">to</span>
+                        <input type="${inputType}" class="form-control form-control-sm condition-value-end" 
+                            data-group="${groupId}" data-condition="${condition.id}" 
+                            placeholder="To" value="${condition.valueEnd || ''}">
+                    </div>
+                `;
+            }
+
+            if (dateColumns.includes(columnName)) {
+                return `<input type="date" class="form-control form-control-sm condition-value" 
+                    data-group="${groupId}" data-condition="${condition.id}" value="${condition.value || ''}">`;
+            }
+
+            if (columnName === 'status') {
+                return `
+                    <select class="form-select form-select-sm condition-value" 
+                        data-group="${groupId}" data-condition="${condition.id}">
+                        <option value="">Select status</option>
+                        <option value="Not Assigned" ${condition.value === 'Not Assigned' ? 'selected' : ''}>Not Assigned</option>
+                        <option value="Assigned" ${condition.value === 'Assigned' ? 'selected' : ''}>Assigned</option>
+                        <option value="In Progress" ${condition.value === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                        <option value="Completed" ${condition.value === 'Completed' ? 'selected' : ''}>Completed</option>
+                    </select>
+                `;
+            }
+
+            if (columnName === 'opt_in') {
+                return `
+                    <select class="form-select form-select-sm condition-value" 
+                        data-group="${groupId}" data-condition="${condition.id}">
+                        <option value="">Select value</option>
+                        <option value="Yes" ${condition.value === 'Yes' ? 'selected' : ''}>Yes</option>
+                        <option value="No" ${condition.value === 'No' ? 'selected' : ''}>No</option>
+                    </select>
+                `;
+            }
+
+            if (columnName === 'source' && allSources.length > 0) {
+                return `
+                    <select class="form-select form-select-sm condition-value" 
+                        data-group="${groupId}" data-condition="${condition.id}">
+                        <option value="">Select source</option>
+                        ${allSources.map(s => `<option value="${s}" ${condition.value === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                `;
+            }
+
+            if (columnName === 'assigned_to' && allAssignedTo.length > 0) {
+                return `
+                    <select class="form-select form-select-sm condition-value" 
+                        data-group="${groupId}" data-condition="${condition.id}">
+                        <option value="">Select user</option>
+                        ${allAssignedTo.map(a => `<option value="${a}" ${condition.value === a ? 'selected' : ''}>${a}</option>`).join('')}
+                    </select>
+                `;
+            }
+
+            return `<input type="text" class="form-control form-control-sm condition-value" 
+                data-group="${groupId}" data-condition="${condition.id}" 
+                placeholder="Enter value" value="${condition.value || ''}">`;
+        }
+
+        // Render all filter groups
+        function renderFilterGroups() {
+            const container = document.getElementById('filterGroupsContainer');
+            
+            if (filterGroups.length === 0) {
+                container.innerHTML = '<p class="text-muted">No filters added. Click "Add Group" to create filters.</p>';
+                return;
+            }
+
+            let html = '';
+            filterGroups.forEach((group, groupIndex) => {
+                html += `
+                    <div class="card mb-3 border-warning" data-group="${group.id}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <span class="badge bg-warning text-dark">OR ${groupIndex + 1}</span>
+                                    <span class="text-muted small ms-2">Group (any condition matches)</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger" 
+                                    onclick="removeFilterGroup('${group.id}')" title="Remove group">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="conditions-list">
+                `;
+
+                if (group.conditions.length === 0) {
+                    html += '<p class="text-muted small mb-2">No conditions in this group.</p>';
+                } else {
+                    group.conditions.forEach((condition, condIndex) => {
+                        const operators = getOperatorsForColumn(condition.column);
+                        html += `
+                            <div class="row g-2 mb-2 align-items-center" data-condition="${condition.id}">
+                                <div class="col-md-3">
+                                    <select class="form-select form-select-sm condition-column" 
+                                        data-group="${group.id}" data-condition="${condition.id}">
+                                        <option value="">Select Column</option>
+                                        ${availableColumns.map(col => 
+                                            `<option value="${col.column_name}" ${condition.column === col.column_name ? 'selected' : ''}>${col.display_name}</option>`
+                                        ).join('')}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select form-select-sm condition-operator" 
+                                        data-group="${group.id}" data-condition="${condition.id}">
+                                        ${operators.map(op => 
+                                            `<option value="${op.value}" ${condition.operator === op.value ? 'selected' : ''}>${op.label}</option>`
+                                        ).join('')}
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                    ${getValueInputForColumn(group.id, condition)}
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                        onclick="removeCondition('${group.id}', '${condition.id}')" title="Remove condition">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                html += `
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
+                                onclick="addConditionToGroup('${group.id}')">
+                                <i class="fas fa-plus"></i> Add Condition to Group ${groupIndex + 1}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            attachConditionEventListeners();
+        }
+
+        // Attach event listeners to condition inputs
+        function attachConditionEventListeners() {
+            // Column change
+            document.querySelectorAll('.condition-column').forEach(select => {
+                select.addEventListener('change', function() {
+                    const groupId = this.dataset.group;
+                    const conditionId = this.dataset.condition;
+                    const group = filterGroups.find(g => g.id === groupId);
+                    const condition = group?.conditions.find(c => c.id === conditionId);
+                    if (condition) {
+                        condition.column = this.value;
+                        condition.operator = 'equals';
+                        condition.value = '';
+                        renderFilterGroups();
+                    }
+                });
+            });
+
+            // Operator change
+            document.querySelectorAll('.condition-operator').forEach(select => {
+                select.addEventListener('change', function() {
+                    const groupId = this.dataset.group;
+                    const conditionId = this.dataset.condition;
+                    const group = filterGroups.find(g => g.id === groupId);
+                    const condition = group?.conditions.find(c => c.id === conditionId);
+                    if (condition) {
+                        condition.operator = this.value;
+                        renderFilterGroups();
+                    }
+                });
+            });
+
+            // Value change
+            document.querySelectorAll('.condition-value').forEach(input => {
+                input.addEventListener('change', function() {
+                    const groupId = this.dataset.group;
+                    const conditionId = this.dataset.condition;
+                    const group = filterGroups.find(g => g.id === groupId);
+                    const condition = group?.conditions.find(c => c.id === conditionId);
+                    if (condition) {
+                        condition.value = this.value;
+                    }
+                });
+            });
+
+            // Between values
+            document.querySelectorAll('.condition-value-start, .condition-value-end').forEach(input => {
+                input.addEventListener('change', function() {
+                    const groupId = this.dataset.group;
+                    const conditionId = this.dataset.condition;
+                    const group = filterGroups.find(g => g.id === groupId);
+                    const condition = group?.conditions.find(c => c.id === conditionId);
+                    if (condition) {
+                        if (this.classList.contains('condition-value-start')) {
+                            condition.valueStart = this.value;
+                        } else {
+                            condition.valueEnd = this.value;
+                        }
+                    }
+                });
+            });
+        }
+
+        // Apply filters
+        function applyFilters() {
+            activeFilters = {};
+
+            // Quick search
+            const quickSearch = document.getElementById('filterQuickSearch')?.value;
+            if (quickSearch) {
+                activeFilters.quickSearch = quickSearch;
+            }
+
+            // Show unassigned only
+            const showUnassigned = document.getElementById('showUnassignedOnly')?.checked;
+            if (showUnassigned) {
+                activeFilters.showUnassignedOnly = true;
+            }
+
+            // Check which tab is active
+            const simpleTab = document.getElementById('simple-filter');
+            const advancedTab = document.getElementById('advanced-filter');
+            const isSimpleMode = simpleTab?.classList.contains('active') || simpleTab?.classList.contains('show');
+
+            if (isSimpleMode) {
+                // Apply Simple Filters
+                applySimpleFilters();
+            } else {
+                // Apply Advanced Grouped Filters
+                applyAdvancedFilters();
+            }
+
+            // Display active filters
+            displayActiveFilters();
+
+            // Close modal and reload
+            const modalEl = document.getElementById('filterModal');
+            if (modalEl) {
+                bootstrap.Modal.getInstance(modalEl).hide();
+            }
+            loadContacts(1, currentLimit, '', activeFilters);
+
+            // Update filter button badge
+            updateFilterBadge();
+        }
+
+        // Apply simple filters
+        function applySimpleFilters() {
+            // Created date range
+            const createdStart = document.getElementById('simpleCreatedStart')?.value;
+            const createdEnd = document.getElementById('simpleCreatedEnd')?.value;
+            if (createdStart) activeFilters.createdStart = createdStart;
+            if (createdEnd) activeFilters.createdEnd = createdEnd;
+
+            // Assigned date range
+            const assignedStart = document.getElementById('simpleAssignedStart')?.value;
+            const assignedEnd = document.getElementById('simpleAssignedEnd')?.value;
+            if (assignedStart) activeFilters.assignedStart = assignedStart;
+            if (assignedEnd) activeFilters.assignedEnd = assignedEnd;
+
+            // Source filter
+            const sources = Array.from(document.getElementById('simpleSource')?.selectedOptions || [])
+                .map(opt => opt.value).filter(v => v);
+            if (sources.length > 0) {
+                activeFilters.sources = sources;
+            }
+
+            // Assigned To filter
+            const assignedTo = Array.from(document.getElementById('simpleAssignedTo')?.selectedOptions || [])
+                .map(opt => opt.value).filter(v => v);
+            if (assignedTo.length > 0) {
+                activeFilters.assignedTo = assignedTo;
+            }
+
+            // Tags filter
+            const tags = Array.from(document.getElementById('simpleTags')?.selectedOptions || [])
+                .map(opt => opt.value).filter(v => v);
+            if (tags.length > 0) {
+                activeFilters.tags = tags;
+            }
+
+            // Status filter
+            const statuses = Array.from(document.getElementById('simpleStatus')?.selectedOptions || [])
+                .map(opt => opt.value).filter(v => v);
+            if (statuses.length > 0) {
+                activeFilters.statuses = statuses;
+            }
+
+            // Opt-in filter
+            const optIn = document.getElementById('simpleOptIn')?.value;
+            if (optIn) {
+                activeFilters.optIn = optIn;
+            }
+
+            activeFilters.filterMode = 'simple';
+        }
+
+        // Apply advanced grouped filters
+        function applyAdvancedFilters() {
+            // Global logic
+            const globalLogic = document.getElementById('globalLogic')?.value || 'AND';
+            
+            // Filter groups with conditions
+            const validGroups = filterGroups.filter(group => 
+                group.conditions.length > 0 && 
+                group.conditions.some(c => c.column && (c.value || c.valueStart || c.operator === 'is_empty' || c.operator === 'is_not_empty'))
+            );
+
+            if (validGroups.length > 0) {
+                activeFilters.groups = validGroups.map(group => ({
+                    conditions: group.conditions.filter(c => c.column && (c.value || c.valueStart || c.operator === 'is_empty' || c.operator === 'is_not_empty'))
+                }));
+                activeFilters.globalLogic = globalLogic;
+            }
+
+            activeFilters.filterMode = 'advanced';
+        }
+
+        // Display active filters
+        function displayActiveFilters() {
+            const display = document.getElementById('activeFiltersDisplay');
+            const list = document.getElementById('activeFiltersList');
+
+            let filterCount = 0;
+            if (activeFilters.quickSearch) filterCount++;
+            if (activeFilters.showUnassignedOnly) filterCount++;
+
+            // Count filters based on mode
+            if (activeFilters.filterMode === 'simple') {
+                if (activeFilters.createdStart || activeFilters.createdEnd) filterCount++;
+                if (activeFilters.assignedStart || activeFilters.assignedEnd) filterCount++;
+                if (activeFilters.sources?.length) filterCount++;
+                if (activeFilters.assignedTo?.length) filterCount++;
+                if (activeFilters.tags?.length) filterCount++;
+                if (activeFilters.statuses?.length) filterCount++;
+                if (activeFilters.optIn) filterCount++;
+            } else if (activeFilters.groups?.length > 0) {
+                activeFilters.groups.forEach(group => {
+                    filterCount += group.conditions.length;
+                });
+            }
+
+            if (filterCount === 0) {
+                display.style.display = 'none';
+                return;
+            }
+
+            display.style.display = 'block';
+            let html = '<div class="d-flex flex-wrap gap-2">';
+
+            if (activeFilters.quickSearch) {
+                html += `<span class="badge bg-primary">Search: ${activeFilters.quickSearch}</span>`;
+            }
+            if (activeFilters.showUnassignedOnly) {
+                html += `<span class="badge bg-primary">Unassigned Only</span>`;
+            }
+
+            // Display simple mode filters
+            if (activeFilters.filterMode === 'simple') {
+                if (activeFilters.createdStart || activeFilters.createdEnd) {
+                    const dateRange = activeFilters.createdStart && activeFilters.createdEnd 
+                        ? `${activeFilters.createdStart} to ${activeFilters.createdEnd}`
+                        : activeFilters.createdStart || activeFilters.createdEnd;
+                    html += `<span class="badge bg-info">Created: ${dateRange}</span>`;
+                }
+                if (activeFilters.assignedStart || activeFilters.assignedEnd) {
+                    const dateRange = activeFilters.assignedStart && activeFilters.assignedEnd 
+                        ? `${activeFilters.assignedStart} to ${activeFilters.assignedEnd}`
+                        : activeFilters.assignedStart || activeFilters.assignedEnd;
+                    html += `<span class="badge bg-info">Assigned: ${dateRange}</span>`;
+                }
+                if (activeFilters.sources?.length) {
+                    html += `<span class="badge bg-info">Sources: ${activeFilters.sources.join(', ')}</span>`;
+                }
+                if (activeFilters.assignedTo?.length) {
+                    html += `<span class="badge bg-info">Assigned To: ${activeFilters.assignedTo.join(', ')}</span>`;
+                }
+                if (activeFilters.tags?.length) {
+                    const tagNames = activeFilters.tags.map(tagId => {
+                        const tag = allTags.find(t => t.id == tagId);
+                        return tag ? tag.name : tagId;
+                    });
+                    html += `<span class="badge bg-info">Tags: ${tagNames.join(', ')}</span>`;
+                }
+                if (activeFilters.statuses?.length) {
+                    html += `<span class="badge bg-info">Status: ${activeFilters.statuses.join(', ')}</span>`;
+                }
+                if (activeFilters.optIn) {
+                    html += `<span class="badge bg-info">Opt-In: ${activeFilters.optIn}</span>`;
+                }
+            }
+
+            // Display advanced grouped filters
+            if (activeFilters.groups?.length > 0) {
+                activeFilters.groups.forEach((group, gIndex) => {
+                    group.conditions.forEach((cond, cIndex) => {
+                        const column = availableColumns.find(c => c.column_name === cond.column);
+                        const columnLabel = column?.display_name || cond.column;
+                        let valueDisplay = cond.value;
+                        if (cond.operator === 'between') {
+                            valueDisplay = `${cond.valueStart} to ${cond.valueEnd}`;
+                        }
+                        html += `<span class="badge bg-warning text-dark">Group ${gIndex + 1}: ${columnLabel} ${cond.operator} ${valueDisplay}</span>`;
+                    });
+                });
+            }
+
+            html += '</div>';
+            list.innerHTML = html;
+        }
+
+        // Clear filters
+        function clearFilters() {
+            activeFilters = {};
+            filterGroups = [];
+            groupCounter = 0;
+            conditionCounter = 0;
+            
+            // Reset common filters
+            const quickSearch = document.getElementById('filterQuickSearch');
+            const showUnassigned = document.getElementById('showUnassignedOnly');
+            
+            if (quickSearch) quickSearch.value = '';
+            if (showUnassigned) showUnassigned.checked = false;
+
+            // Clear simple filters
+            const simpleCreatedStart = document.getElementById('simpleCreatedStart');
+            const simpleCreatedEnd = document.getElementById('simpleCreatedEnd');
+            const simpleAssignedStart = document.getElementById('simpleAssignedStart');
+            const simpleAssignedEnd = document.getElementById('simpleAssignedEnd');
+            const simpleSource = document.getElementById('simpleSource');
+            const simpleAssignedTo = document.getElementById('simpleAssignedTo');
+            const simpleTags = document.getElementById('simpleTags');
+            const simpleStatus = document.getElementById('simpleStatus');
+            const simpleOptIn = document.getElementById('simpleOptIn');
+
+            if (simpleCreatedStart) simpleCreatedStart.value = '';
+            if (simpleCreatedEnd) simpleCreatedEnd.value = '';
+            if (simpleAssignedStart) simpleAssignedStart.value = '';
+            if (simpleAssignedEnd) simpleAssignedEnd.value = '';
+            if (simpleSource) simpleSource.selectedIndex = -1;
+            if (simpleAssignedTo) simpleAssignedTo.selectedIndex = -1;
+            if (simpleTags) simpleTags.selectedIndex = -1;
+            if (simpleStatus) simpleStatus.selectedIndex = -1;
+            if (simpleOptIn) simpleOptIn.value = '';
+
+            // Clear advanced filters
+            const globalLogic = document.getElementById('globalLogic');
+            if (globalLogic) globalLogic.value = 'AND';
+            
+            // Re-initialize with one empty group for advanced mode
+            addFilterGroup();
+
+            displayActiveFilters();
+            loadContacts(1, currentLimit, '', {});
+            updateFilterBadge();
+        }
+
+        // Update filter badge count
+        function updateFilterBadge() {
+            let filterCount = 0;
+            if (activeFilters.quickSearch) filterCount++;
+            if (activeFilters.showUnassignedOnly) filterCount++;
+
+            // Count simple mode filters
+            if (activeFilters.filterMode === 'simple') {
+                if (activeFilters.createdStart || activeFilters.createdEnd) filterCount++;
+                if (activeFilters.assignedStart || activeFilters.assignedEnd) filterCount++;
+                if (activeFilters.sources?.length) filterCount++;
+                if (activeFilters.assignedTo?.length) filterCount++;
+                if (activeFilters.tags?.length) filterCount++;
+                if (activeFilters.statuses?.length) filterCount++;
+                if (activeFilters.optIn) filterCount++;
+            }
+
+            // Count advanced grouped filters
+            if (activeFilters.groups?.length > 0) {
+                activeFilters.groups.forEach(group => {
+                    filterCount += group.conditions.length;
+                });
+            }
+
+            const filterBtn = document.querySelector('[data-bs-target="#filterModal"]');
+            
+            if (!filterBtn) return;
+
+            let badge = filterBtn.querySelector('.badge');
+            if (filterCount > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'badge bg-danger rounded-pill ms-1';
+                    filterBtn.appendChild(badge);
+                }
+                badge.textContent = filterCount;
+            } else {
+                if (badge) badge.remove();
+            }
+        }
+
+        // Load column settings
+        async function loadColumnSettings() {
+            try {
+                const response = await fetch('/api/columns');
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('📋 Loading Column Settings Modal:');
+                    console.log(`   Total columns: ${data.columns.length}`);
+                    console.log(`   Visible: ${data.columns.filter(c => c.is_visible).length}`);
+                    console.log(`   Hidden: ${data.columns.filter(c => !c.is_visible).length}`);
+                    
+                    const columnList = document.getElementById('columnList');
+                    columnList.innerHTML = data.columns.map(col => `
+                        <div class="list-group-item d-flex justify-content-between align-items-center" 
+                             draggable="true" 
+                             data-column="${col.column_name}"
+                             style="cursor: move;">
+                            <div>
+                                <i class="fas fa-grip-vertical me-2" style="color: #999;"></i>
+                                ${col.display_name}
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input column-toggle" type="checkbox" data-column="${col.column_name}" ${col.is_visible ? 'checked' : ''}>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    // Enable drag and drop
+                    enableColumnDragAndDrop();
+                }
+            } catch (error) {
+                console.error('Error loading column settings:', error);
+                showToast('Error loading column settings', 'error');
+            }
+        }
+
+        // Enable drag and drop for columns
+        function enableColumnDragAndDrop() {
+            const columnList = document.getElementById('columnList');
+            let draggedItem = null;
+
+            columnList.addEventListener('dragstart', (e) => {
+                draggedItem = e.target.closest('.list-group-item');
+                if (draggedItem) {
+                    draggedItem.style.opacity = '0.5';
+                }
+            });
+
+            columnList.addEventListener('dragend', (e) => {
+                if (draggedItem) {
+                    draggedItem.style.opacity = '1';
+                }
+            });
+
+            columnList.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(columnList, e.clientY);
+                const draggable = draggedItem;
+                
+                if (afterElement == null) {
+                    columnList.appendChild(draggable);
+                } else {
+                    columnList.insertBefore(draggable, afterElement);
+                }
+            });
+        }
+
+        // Get element after drag position
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.list-group-item:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // Save column settings
+        async function saveColumnSettings() {
+            try {
+                const columns = Array.from(document.querySelectorAll('#columnList .list-group-item')).map((item, index) => ({
+                    column_name: item.dataset.column,
+                    is_visible: item.querySelector('.column-toggle').checked,
+                    order_position: index + 1
+                }));
+
+                const response = await fetch('/api/columns', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ columns })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('✅ Column settings saved! Table is updating...', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('columnModal')).hide();
+                    
+                    // Reload column configuration and rebuild table
+                    console.log('🔄 Reloading column configuration after save...');
+                    await loadColumnConfiguration();
+                    console.log('✅ Table updated with new column settings');
+                } else {
+                    showToast(data.message || 'Error saving column settings', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving column settings:', error);
+                showToast('Error saving column settings', 'error');
+            }
+        }
+
+        // Utility functions
+        function formatDate(date) {
+            if (!date) return '-';
+            return new Date(date).toLocaleDateString();
+        }
+
+        function renderTags(tags) {
+            if (!tags || tags.length === 0) return '-';
+            return tags.map(tag => 
+                `<span class="badge bg-primary me-1">${tag.name}</span>`
+            ).join('');
+        }
+
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeEl = document.getElementById('current-time');
+            if (timeEl) {
+                timeEl.textContent = now.toLocaleString();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            alert(message); // Simple implementation - you can enhance this
+        }
+
+        async function editContact(id) {
+            try {
+                // Fetch contact details
+                const response = await fetch(`/api/contacts/${id}`);
+                const result = await response.json();
+                
+                if (result.success && result.contact) {
+                    const contact = result.contact;
+                    
+                    // Populate default fields by ID
+                    document.getElementById('editContactId').value = contact.id;
+                    document.getElementById('editName').value = contact.name || '';
+                    document.getElementById('editPhone').value = contact.phone || '';
+                    document.getElementById('editEmail').value = contact.email || '';
+                    document.getElementById('editSource').value = contact.source || '';
+                    document.getElementById('editStatus').value = contact.status || 'Not Assigned';
+                    document.getElementById('editOptIn').value = contact.opt_in || 'No';
+                    document.getElementById('editAssignedTo').value = contact.assigned_to || '';
+                    
+                    // Format datetime for datetime-local input
+                    if (contact.assigned_at) {
+                        const date = new Date(contact.assigned_at);
+                        const formatted = date.toISOString().slice(0, 16);
+                        document.getElementById('editAssignedAt').value = formatted;
+                    } else {
+                        document.getElementById('editAssignedAt').value = '';
+                    }
+                    
+                    // Populate custom fields dynamically
+                    const form = document.getElementById('editContactForm');
+                    const inputs = form.querySelectorAll('input:not([id]), select:not([id]), textarea:not([id])');
+                    
+                    inputs.forEach(input => {
+                        if (input.name && input.name !== 'tags' && contact.hasOwnProperty(input.name)) {
+                            input.value = contact[input.name] || '';
+                        }
+                    });
+                    
+                    // Load tags for the edit form
+                    await loadTagsForEdit();
+                    
+                    // Set selected tags
+                    if (contact.tags && contact.tags.length > 0) {
+                        const tagIds = contact.tags.map(t => t.id.toString());
+                        const editTagsSelect = document.getElementById('editTags');
+                        Array.from(editTagsSelect.options).forEach(option => {
+                            option.selected = tagIds.includes(option.value);
+                        });
+                    }
+                    
+                    // Show the modal
+                    const modal = new bootstrap.Modal(document.getElementById('editContactModal'));
+                    modal.show();
+                } else {
+                    showToast('Error loading contact details', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading contact:', error);
+                showToast('Error loading contact details', 'error');
+            }
+        }
+
+        async function loadTagsForEdit() {
+            try {
+                const response = await fetch('/api/tags');
+                const result = await response.json();
+                
+                if (result.success && result.tags) {
+                    const editTagsSelect = document.getElementById('editTags');
+                    editTagsSelect.innerHTML = '';
+                    
+                    result.tags.forEach(tag => {
+                        const option = document.createElement('option');
+                        option.value = tag.id;
+                        option.textContent = tag.name;
+                        editTagsSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading tags:', error);
+            }
+        }
+
+        async function updateContact() {
+            const form = document.getElementById('editContactForm');
+            const formData = new FormData(form);
+            const contactId = document.getElementById('editContactId').value;
+            
+            // Dynamically collect all form fields
+            const contactData = {};
+            for (let [key, value] of formData.entries()) {
+                if (key === 'id' || key === 'tags') continue; // Skip ID and tags
+                contactData[key] = value || null;
+            }
+            
+            // Handle tags separately
+            const tagSelect = document.getElementById('editTags');
+            if (tagSelect) {
+                contactData.tags = Array.from(tagSelect.selectedOptions).map(option => option.value);
+            } else {
+                contactData.tags = [];
+            }
+            
+            try {
+                const response = await fetch(`/api/contacts/${contactId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(contactData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('Contact updated successfully!', 'success');
+                    
+                    // Hide modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('editContactModal'));
+                    modal.hide();
+                    
+                    // Reload contacts
+                    loadContacts();
+                } else {
+                    // Show detailed error message
+                    let errorMsg = result.message || 'Error updating contact';
+                    if (result.errors && Array.isArray(result.errors)) {
+                        errorMsg = result.errors.map(e => e.msg).join(', ');
+                    }
+                    console.error('Update error:', result);
+                    showToast(errorMsg, 'error');
+                }
+            } catch (error) {
+                console.error('Error updating contact:', error);
+                showToast('Error updating contact: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

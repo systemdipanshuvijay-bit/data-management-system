@@ -1,0 +1,23 @@
+{
+  "name": "data-management-system",
+  "version": "1.0.0",
+  "description": "A secure data management system with authentication",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.6.1",
+    "bcryptjs": "^2.4.3",
+    "express-session": "^1.17.3",
+    "dotenv": "^16.3.1",
+    "body-parser": "^1.20.2",
+    "express-validator": "^7.0.1",
+    "connect-flash": "^0.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

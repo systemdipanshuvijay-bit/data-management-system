@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Data Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-color: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f8f9fa;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #2c3e50;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+        
+        #sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        #sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+        
+        #sidebar.collapsed {
+            margin-left: calc(-1 * var(--sidebar-width));
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        #main-content.expanded {
+            margin-left: 0;
+        }
+        
+        .sidebar-header {
+            padding: 24px 20px;
+            background: #243444;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-header h4 {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+        
+        .user-info {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info img {
+            width: 64px;
+            height: 64px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border-radius: 50%;
+        }
+        
+        .user-info h6 {
+            font-weight: 600;
+            margin-top: 12px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.75);
+            padding: 12px 20px;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--primary-color);
+            transform: translateX(2px);
+        }
+        
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, transparent 100%);
+            color: white;
+            border-left-color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .top-bar {
+            background: white;
+            padding: 16px 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+            border-radius: 12px;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+        
+        .content-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .settings-icon {
+            font-size: 1.5rem;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            border: none;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(99, 102, 241, 0.3);
+        }
+        
+        #sidebar-toggle {
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+        
+        #sidebar-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        @media (max-width: 768px) {
+            #sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+            }
+            #main-content {
+                margin-left: 0;
+            }
+            .content-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header">
+            <h4>Data Management</h4>
+        </div>
+        <div class="user-info p-3 text-center border-bottom">
+            <img src="https://via.placeholder.com/64" alt="User Avatar" class="rounded-circle mb-2">
+            <h6 class="mb-0" id="username-display">Welcome</h6>
+        </div>
+        <ul class="nav flex-column mt-3">
+            <li class="nav-item">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="contacts.html" class="nav-link">
+                    <i class="fas fa-address-book"></i> Contacts
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="tags.html" class="nav-link">
+                    <i class="fas fa-tags"></i> Tag Management
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="columns.html" class="nav-link">
+                    <i class="fas fa-columns"></i> Column Management
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="settings.html" class="nav-link active">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+            <li class="nav-item mt-4">
+                <a href="#" class="nav-link" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <div class="top-bar d-flex justify-content-between align-items-center">
+            <button class="btn btn-light" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="d-flex align-items-center">
+                <span id="current-time" class="me-3"></span>
+            </div>
+        </div>
+
+        <!-- Settings Content -->
+        <div class="content-card">
+            <h4 class="mb-4">Settings</h4>
+
+            <!-- Profile Settings -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="settings-icon me-3">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Profile Settings</h5>
+                            <p class="text-muted mb-0">Manage your account information</p>
+                        </div>
+                    </div>
+                    <form id="profileForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" id="username" name="username" required minlength="3">
+                                <div class="form-text">Minimum 3 characters</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                                <div class="form-text">Valid email address required</div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Update Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="settings-icon me-3">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Security Settings</h5>
+                            <p class="text-muted mb-0">Update your password and security preferences</p>
+                        </div>
+                    </div>
+                    <form id="securityForm">
+                        <div class="mb-3">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" name="newPassword" required minlength="6">
+                            <div class="form-text">Password must be at least 6 characters long</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmNewPassword" name="confirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-key me-2"></i>Change Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="settings-icon me-3">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Notification Settings</h5>
+                            <p class="text-muted mb-0">Configure your notification preferences</p>
+                        </div>
+                    </div>
+                    <form id="notificationForm">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="emailNotifications">
+                            <label class="form-check-label" for="emailNotifications">
+                                <strong>Email Notifications</strong>
+                                <small class="d-block text-muted">Receive email updates about your contacts</small>
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="desktopNotifications">
+                            <label class="form-check-label" for="desktopNotifications">
+                                <strong>Desktop Notifications</strong>
+                                <small class="d-block text-muted">Show desktop notifications for important events</small>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-bell me-2"></i>Save Preferences
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Data Export Settings -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="settings-icon me-3">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Data Management</h5>
+                            <p class="text-muted mb-0">Export and manage your data</p>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-download me-2 text-primary"></i>Export Data</h6>
+                                    <p class="text-muted small">Download all your contacts in CSV or JSON format</p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-outline-primary btn-sm" onclick="exportData('csv')">
+                                            <i class="fas fa-file-csv me-1"></i>CSV
+                                        </button>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="exportData('json')">
+                                            <i class="fas fa-file-code me-1"></i>JSON
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-danger">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-exclamation-triangle me-2 text-danger"></i>Delete Account</h6>
+                                    <p class="text-muted small">Permanently delete your account and all associated data</p>
+                                    <button class="btn btn-danger btn-sm" onclick="confirmDeleteAccount()">
+                                        <i class="fas fa-trash me-1"></i>Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Confirmation Modal -->
+    <div class="modal fade" id="deleteAccountModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content border-danger">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Delete Account
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger">
+                        <strong><i class="fas fa-exclamation-circle me-2"></i>Warning!</strong>
+                        <p class="mb-0">This action cannot be undone. All your data including contacts, tags, and settings will be permanently deleted.</p>
+                    </div>
+                    <form id="deleteAccountForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Enter your password to confirm deletion</label>
+                            <input type="password" class="form-control" id="deleteAccountPassword" name="confirmPassword" required placeholder="Enter your password">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash me-2"></i>Delete My Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkAuthentication();
+            initializePage();
+            loadUserSettings();
+            setupEventListeners();
+        });
+
+        async function checkAuthentication() {
+            try {
+                const response = await fetch('/api/auth/user');
+                if (!response.ok) {
+                    window.location.href = '/';
+                    return;
+                }
+                const data = await response.json();
+                if (!data.username) {
+                    window.location.href = '/';
+                    return;
+                }
+                // Store username for display purposes
+                sessionStorage.setItem('username', data.username);
+            } catch (error) {
+                console.error('Authentication check failed:', error);
+                window.location.href = '/';
+            }
+        }
+
+        function initializePage() {
+            displayUsername();
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+        }
+
+        async function displayUsername() {
+            try {
+                const response = await fetch('/api/auth/user');
+                const data = await response.json();
+                if (data.username) {
+                    const usernameDisplay = document.getElementById('username-display');
+                    if (usernameDisplay) {
+                        usernameDisplay.textContent = data.username;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+            }
+        }
+
+        async function loadUserSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const data = await response.json();
+                
+                if (data.success) {
+                    populateSettings(data.user);
+                } else {
+                    showAlert('Error loading settings', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading settings:', error);
+                showAlert('Error loading settings', 'error');
+            }
+        }
+
+        function populateSettings(user) {
+            // Profile settings
+            if (user) {
+                document.getElementById('username').value = user.username || '';
+                document.getElementById('email').value = user.email || '';
+                
+                // Update session storage
+                if (user.username) {
+                    sessionStorage.setItem('username', user.username);
+                    displayUsername();
+                }
+            }
+
+            // Load notification preferences from localStorage
+            const emailNotifications = localStorage.getItem('emailNotifications') === 'true';
+            const desktopNotifications = localStorage.getItem('desktopNotifications') === 'true';
+            
+            if (document.getElementById('emailNotifications')) {
+                document.getElementById('emailNotifications').checked = emailNotifications;
+            }
+            if (document.getElementById('desktopNotifications')) {
+                document.getElementById('desktopNotifications').checked = desktopNotifications;
+            }
+        }
+
+        function setupEventListeners() {
+            // Sidebar toggle
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => {
+                    document.getElementById('sidebar').classList.toggle('collapsed');
+                    document.getElementById('main-content').classList.toggle('expanded');
+                });
+            }
+
+            // Form submissions
+            const profileForm = document.getElementById('profileForm');
+            if (profileForm) {
+                profileForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await updateProfile();
+                });
+            }
+
+            const securityForm = document.getElementById('securityForm');
+            if (securityForm) {
+                securityForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await updatePassword();
+                });
+            }
+
+            const notificationForm = document.getElementById('notificationForm');
+            if (notificationForm) {
+                notificationForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await updateNotifications();
+                });
+            }
+
+            // Delete account form
+            const deleteAccountForm = document.getElementById('deleteAccountForm');
+            if (deleteAccountForm) {
+                deleteAccountForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await deleteAccount();
+                });
+            }
+
+            // Logout button
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    await logout();
+                });
+            }
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    sessionStorage.clear();
+                    localStorage.clear();
+                    window.location.href = '/';
+                } else {
+                    showAlert('Error logging out', 'error');
+                }
+            } catch (error) {
+                console.error('Error logging out:', error);
+                // Still redirect even if API call fails
+                sessionStorage.clear();
+                localStorage.clear();
+                window.location.href = '/';
+            }
+        }
+
+        async function updateProfile() {
+            const submitBtn = document.querySelector('#profileForm button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            
+            try {
+                const username = document.getElementById('username').value.trim();
+                const email = document.getElementById('email').value.trim();
+
+                if (!username || !email) {
+                    showAlert('Please fill in all fields', 'error');
+                    return;
+                }
+
+                if (!isValidUsername(username)) {
+                    showAlert('Username must be at least 3 characters long', 'error');
+                    return;
+                }
+
+                if (!isValidEmail(email)) {
+                    showAlert('Please enter a valid email address', 'error');
+                    return;
+                }
+
+                // Show loading state
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+
+                const response = await fetch('/api/settings/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showAlert('Profile updated successfully', 'success');
+                    // Update session storage
+                    sessionStorage.setItem('username', username);
+                    sessionStorage.setItem('email', email);
+                    displayUsername();
+                } else {
+                    showAlert(result.message || result.errors?.[0]?.msg || 'Error updating profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showAlert('Error updating profile', 'error');
+            } finally {
+                // Restore button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        }
+
+        async function updatePassword() {
+            const securityForm = document.getElementById('securityForm');
+            const submitBtn = securityForm.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            
+            try {
+                const currentPassword = securityForm.querySelector('[name="currentPassword"]').value;
+                const newPassword = securityForm.querySelector('[name="newPassword"]').value;
+                const confirmPassword = securityForm.querySelector('[name="confirmPassword"]').value;
+                
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                    showAlert('Please fill in all password fields', 'error');
+                    return;
+                }
+
+                if (newPassword !== confirmPassword) {
+                    showAlert('New passwords do not match', 'error');
+                    return;
+                }
+
+                if (newPassword.length < 6) {
+                    showAlert('Password must be at least 6 characters', 'error');
+                    return;
+                }
+
+                // Show loading state
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Changing Password...';
+
+                const response = await fetch('/api/settings/password', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showAlert('Password changed successfully', 'success');
+                    securityForm.reset();
+                } else {
+                    showAlert(result.message || result.errors?.[0]?.msg || 'Error updating password', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating password:', error);
+                showAlert('Error updating password', 'error');
+            } finally {
+                // Restore button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        }
+
+        async function updateNotifications() {
+            try {
+                const emailNotifications = document.getElementById('emailNotifications')?.checked || false;
+                const desktopNotifications = document.getElementById('desktopNotifications')?.checked || false;
+                
+                // Save to localStorage since we don't have a backend endpoint for this yet
+                localStorage.setItem('emailNotifications', emailNotifications);
+                localStorage.setItem('desktopNotifications', desktopNotifications);
+                
+                showAlert('Notification preferences saved', 'success');
+            } catch (error) {
+                console.error('Error updating notifications:', error);
+                showAlert('Error updating notifications', 'error');
+            }
+        }
+
+        function confirmDeleteAccount() {
+            const modal = new bootstrap.Modal(document.getElementById('deleteAccountModal'));
+            modal.show();
+            
+            // Setup confirm delete button click
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            confirmBtn.onclick = deleteAccount;
+        }
+
+        async function deleteAccount() {
+            const deleteBtn = document.getElementById('confirmDeleteBtn');
+            const originalBtnText = deleteBtn.innerHTML;
+            
+            try {
+                const passwordInput = document.getElementById('deleteAccountPassword');
+                const password = passwordInput?.value;
+                
+                if (!password) {
+                    showAlert('Please enter your password', 'error');
+                    return;
+                }
+
+                // Show loading state
+                deleteBtn.disabled = true;
+                deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Deleting...';
+
+                const response = await fetch('/api/settings/account', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ password })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showAlert('Account deleted successfully', 'success');
+                    
+                    // Clear session storage
+                    sessionStorage.clear();
+                    localStorage.clear();
+                    
+                    // Hide modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteAccountModal'));
+                    modal.hide();
+                    
+                    // Redirect to login
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                } else {
+                    showAlert(result.message || 'Error deleting account', 'error');
+                    // Restore button state
+                    deleteBtn.disabled = false;
+                    deleteBtn.innerHTML = originalBtnText;
+                }
+            } catch (error) {
+                console.error('Error deleting account:', error);
+                showAlert('Error deleting account', 'error');
+                // Restore button state
+                deleteBtn.disabled = false;
+                deleteBtn.innerHTML = originalBtnText;
+            }
+        }
+
+        async function exportData(format) {
+            try {
+                showAlert(`Preparing ${format.toUpperCase()} export...`, 'success');
+                
+                const response = await fetch(`/api/contacts/export?format=${format}`);
+                
+                if (!response.ok) {
+                    throw new Error('Export failed');
+                }
+                
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `contacts-export-${new Date().toISOString().split('T')[0]}.${format}`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                setTimeout(() => {
+                    showAlert(`Data exported successfully as ${format.toUpperCase()}`, 'success');
+                }, 500);
+            } catch (error) {
+                console.error('Error exporting data:', error);
+                showAlert('Error exporting data. Please try again.', 'error');
+            }
+        }
+
+        // Utility functions
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeElement = document.getElementById('current-time');
+            if (timeElement) {
+                timeElement.textContent = now.toLocaleString();
+            }
+        }
+
+        function showAlert(message, type = 'success') {
+            // Remove any existing alerts
+            const existingAlerts = document.querySelectorAll('.alert.position-fixed');
+            existingAlerts.forEach(alert => alert.remove());
+
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 500px;';
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentElement) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Validate email format
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Validate username
+        function isValidUsername(username) {
+            return username && username.length >= 3;
+        }
+    </script>
+</body>
+</html>
