@@ -13,9 +13,16 @@ exports.getAllWebhooks = async (req, res) => {
             'SELECT * FROM webhooks ORDER BY created_at DESC'
         );
 
+        // Add webhook URL to each webhook
+        const baseUrl = process.env.BASE_URL || process.env.NGROK_URL || `http://localhost:${process.env.PORT || 3000}`;
+        const webhooksWithUrl = webhooks.map(webhook => ({
+            ...webhook,
+            webhook_url: `${baseUrl}/api/webhook/${webhook.webhook_id}`
+        }));
+
         res.json({
             success: true,
-            webhooks
+            webhooks: webhooksWithUrl
         });
     } catch (error) {
         console.error('Error fetching webhooks:', error);
@@ -51,10 +58,17 @@ exports.createWebhook = async (req, res) => {
             [webhookId]
         );
 
+        // Add webhook URL
+        const baseUrl = process.env.BASE_URL || process.env.NGROK_URL || `http://localhost:${process.env.PORT || 3000}`;
+        const webhookWithUrl = {
+            ...webhook[0],
+            webhook_url: `${baseUrl}/api/webhook/${webhookId}`
+        };
+
         res.json({
             success: true,
             message: 'Webhook created successfully',
-            webhook: webhook[0]
+            webhook: webhookWithUrl
         });
     } catch (error) {
         console.error('Error creating webhook:', error);
@@ -110,10 +124,17 @@ exports.updateWebhook = async (req, res) => {
             [webhookId]
         );
 
+        // Add webhook URL
+        const baseUrl = process.env.BASE_URL || process.env.NGROK_URL || `http://localhost:${process.env.PORT || 3000}`;
+        const webhookWithUrl = {
+            ...webhook[0],
+            webhook_url: `${baseUrl}/api/webhook/${webhookId}`
+        };
+
         res.json({
             success: true,
             message: 'Webhook updated successfully',
-            webhook: webhook[0]
+            webhook: webhookWithUrl
         });
     } catch (error) {
         console.error('Error updating webhook:', error);

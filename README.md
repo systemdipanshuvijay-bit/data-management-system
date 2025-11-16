@@ -85,6 +85,63 @@ A secure data management system with authentication, contact management, tags, c
    
    Open your browser and navigate to: `http://localhost:3000`
 
+## Running with ngrok
+
+To make your application accessible via an ngrok domain (useful for testing, webhooks, or remote access):
+
+1. **Install ngrok**
+   
+   Download and install ngrok from [https://ngrok.com/download](https://ngrok.com/download)
+
+2. **Update your .env file**
+   
+   ```env
+   USE_HTTPS=true
+   NGROK_URL=https://your-subdomain.ngrok-free.app
+   BASE_URL=https://your-subdomain.ngrok-free.app
+   ```
+
+3. **Start your application server**
+   
+   ```bash
+   npm start
+   ```
+
+4. **In a separate terminal, start ngrok**
+   
+   ```bash
+   ngrok http 3000
+   ```
+   
+   Or with a custom subdomain (requires ngrok paid plan):
+   ```bash
+   ngrok http 3000 --domain=your-subdomain.ngrok-free.app
+   ```
+
+5. **Update your .env with the ngrok URL**
+   
+   Copy the HTTPS URL from ngrok output (e.g., `https://abcd1234.ngrok-free.app`) and update your `.env` file:
+   
+   ```env
+   NGROK_URL=https://abcd1234.ngrok-free.app
+   BASE_URL=https://abcd1234.ngrok-free.app
+   ```
+
+6. **Restart your application**
+   
+   Stop and restart your Node.js server to apply the changes.
+
+7. **Access via ngrok URL**
+   
+   Open your browser and navigate to the ngrok URL (e.g., `https://abcd1234.ngrok-free.app`)
+
+### Important Notes for ngrok:
+
+- The application is configured to handle HTTPS connections when `USE_HTTPS=true`
+- Session cookies are automatically configured for secure connections
+- The server trusts proxy headers from ngrok
+- Webhooks will use the `BASE_URL` for callback URLs if configured
+
 ## Usage
 
 - Register a new account or login
@@ -105,6 +162,7 @@ A secure data management system with authentication, contact management, tags, c
 
 ## Documentation
 
+- [ngrok Setup Guide](NGROK_SETUP.md) - **Setup guide for running on ngrok domain**
 - [Quick Start Guide](QUICK_START.md)
 - [User Guide](USER_GUIDE.md)
 - [Import Guide](IMPORT_GUIDE.md)

@@ -9,6 +9,9 @@ const flash = require('connect-flash');
 const app = express();
 const port = process.env.PORT || 3000;
 
+// Trust proxy - required for ngrok and other reverse proxies
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -23,9 +26,10 @@ app.use(session({
     resave: true,
     saveUninitialized: true,
     cookie: {
-        secure: false, // Set to true only in production with HTTPS
+        secure: process.env.NODE_ENV === 'production' || process.env.USE_HTTPS === 'true', // Enable for HTTPS (e.g., ngrok)
         httpOnly: true,
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax' // 'none' required for cross-site cookies with HTTPS
     }
 }));
 
@@ -66,6 +70,10 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-app.listen(port, () => {
+app.listen(port, '0.0.0.0', () => {
     console.log(`Server is running on port ${port}`);
+    if (process.env.NGROK_URL) {
+        console.log(`ngrok URL: ${process.env.NGROK_URL}`);
+    }
+    console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
 });
