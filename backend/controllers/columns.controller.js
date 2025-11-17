@@ -78,6 +78,22 @@ exports.addCustomColumn = async (req, res) => {
         );
         const nextOrder = (maxOrder[0].max_order || 0) + 1;
         
+        // Check if column exists in contacts table
+        const [tableColumns] = await db.query(
+            `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS 
+             WHERE TABLE_SCHEMA = DATABASE() 
+             AND TABLE_NAME = 'contacts' 
+             AND COLUMN_NAME = ?`,
+            [sanitizedName]
+        );
+        
+        if (tableColumns.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: `Duplicate column name '${sanitizedName}'`
+            });
+        }
+        
         // Map data types to MySQL types
         const mysqlTypes = {
             'text': 'VARCHAR(255)',

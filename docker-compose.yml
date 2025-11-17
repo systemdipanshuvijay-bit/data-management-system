@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: data-management-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Amit@123
+      MYSQL_DATABASE: data_management_system
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./complete-database.sql:/docker-entrypoint-initdb.d/complete-database.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pAmit@123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: data-management-app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: Amit@123
+      DB_NAME: data_management_system
+      PORT: 3000
+      SESSION_SECRET: 3dea142c7daaf95498147f89a5d80ff9d97af77dc7e7b46fdae24a60f2be399771bf13255787eb0c951a6f23fa0865c2fb087f37861030070accbf815a9a8376
+      NODE_ENV: development
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  mysql_data:
